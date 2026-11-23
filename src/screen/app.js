@@ -1,8 +1,9 @@
 // Status Bar screen: four metrics shown as 10-segment glass bars, read from status.json through the Kindroid file
 // bridge (with a browser backup). The companion is meant to keep them up to date; editing by hand is an option in
-// Settings. A bar can open into the sub-bars it is tied to: energy (satiety, hydration, rest, health, hygiene) and
-// social (closeness, social battery, friends, feeling heard). Data model: schemaVersion 2 (thirteen values); a schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI
-// rules: colours only from theme.css, own stroke icons, a screen-reader announcer instead of toasts, banners.
+// Settings. A bar can open into the sub-bars it is tied to: energy (satiety, hydration, rest, health, hygiene),
+// social (closeness, social battery, friends, feeling heard) and romance (affection, attraction, security). Romance
+// is shown only when the relationship is set to Partner. Data model: schemaVersion 2 (seventeen values); a
+// schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI rules: colours only from theme.css, own stroke icons, a screen-reader announcer instead of toasts, banners.
 (() => {
   'use strict';
   const APP_VERSION = '0.2.0';
@@ -10,24 +11,30 @@
   const LOCAL_KEY = 'kindroid.status-bar.demo.v2';
   const THEME_KEY = 'kindroid.status-bar.theme';
   const EDIT_KEY = 'kindroid.status-bar.edit';
+  const RELATION_KEY = 'kindroid.status-bar.relationship';
+  const RELATIONS = { friend: 'Friend', partner: 'Partner (romance)' };
   const SEGMENTS = 10; // one segment per 10%
   const THEMES = { warm: 'Warm (default)', sage: 'Sage green' };
   const SCHEMA = 2;
   const METRICS_V1 = ['energy', 'mood', 'social', 'stress'];
   // Every value, in screen order. Sub-bars follow their bar and are all higher-is-better.
   const METRICS = ['energy', 'satiety', 'hydration', 'rest', 'health', 'hygiene', 'mood',
-    'social', 'closeness', 'socialBattery', 'friends', 'heard', 'stress'];
+    'social', 'closeness', 'socialBattery', 'friends', 'heard',
+    'romance', 'affection', 'attraction', 'security', 'stress'];
   const DEFAULTS = Object.freeze({
     energy: 74, satiety: 68, hydration: 57, rest: 62, health: 90, hygiene: 75, mood: 86,
-    social: 48, closeness: 72, socialBattery: 55, friends: 40, heard: 66, stress: 23,
+    social: 48, closeness: 72, socialBattery: 55, friends: 40, heard: 66,
+    romance: 64, affection: 70, attraction: 58, security: 66, stress: 23,
   });
   const DELTA = Object.freeze({
     energy: -4, satiety: -3, hydration: -5, rest: -2, health: -1, hygiene: -4, mood: 2,
-    social: -1, closeness: -1, socialBattery: -3, friends: -2, heard: -1, stress: 3,
+    social: -1, closeness: -1, socialBattery: -3, friends: -2, heard: -1,
+    romance: -1, affection: -2, attraction: -1, security: 0, stress: 3,
   });
   const LABELS = {
     energy: 'Energy', satiety: 'Satiety', hydration: 'Hydration', rest: 'Rest', health: 'Health', hygiene: 'Hygiene', mood: 'Mood',
-    social: 'Social', closeness: 'Closeness', socialBattery: 'Social battery', friends: 'Friends', heard: 'Feeling heard', stress: 'Stress',
+    social: 'Social', closeness: 'Closeness', socialBattery: 'Social battery', friends: 'Friends', heard: 'Feeling heard',
+    romance: 'Romance', affection: 'Affection', attraction: 'Attraction', security: 'Security', stress: 'Stress',
   };
   const LOG_MAX = 6;
 
@@ -45,6 +52,10 @@
     closeness: '<path d="M10 19.5s-6-3.6-6-8A3.3 3.3 0 0 1 10 9.6a3.3 3.3 0 0 1 6 1.9c0 4.4-6 8-6 8z"/><path d="M17.6 9.6s-2.8-1.7-2.8-3.8A1.6 1.6 0 0 1 17.6 5a1.6 1.6 0 0 1 2.8.8c0 2.1-2.8 3.8-2.8 3.8z"/>',
     friends: '<circle cx="12" cy="7.6" r="2.6"/><path d="M7.5 19c0-2.7 2-4.5 4.5-4.5s4.5 1.8 4.5 4.5"/><circle cx="5.6" cy="10" r="2"/><path d="M2.2 18.6c0-2 1.3-3.4 3.2-3.6"/><circle cx="18.4" cy="10" r="2"/><path d="M21.8 18.6c0-2-1.3-3.4-3.2-3.6"/>',
     heard: '<path d="M4 5h16v10.5H10.5L6 19.2v-3.7H4z"/><path d="M12 13.2s-2.6-1.5-2.6-3.3A1.4 1.4 0 0 1 12 9.2a1.4 1.4 0 0 1 2.6.7c0 1.8-2.6 3.3-2.6 3.3z"/>',
+    romance: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/><path d="M3 21l18-18M17 3h4v4M3 17.5V21h3.5"/>',
+    affection: '<path d="M12 10.2s-3-1.8-3-4A1.6 1.6 0 0 1 12 5.3a1.6 1.6 0 0 1 3 .9c0 2.2-3 4-3 4z"/><path d="M3 14.5h2.8l3.4 2h4.3a1.5 1.5 0 0 1 0 3H9.8"/><path d="M13.6 17.7l4.7-2.4a1.5 1.5 0 0 1 1.7 2.4L15.3 21H6.5L3 19.4"/>',
+    attraction: '<path d="M12 21a6 6 0 0 0 6-6c0-4.5-4-6.5-4.5-11-2.5 2-4 4.2-4 6.5-1-.6-1.6-1.5-1.8-2.6C6.6 9.6 6 11.6 6 15a6 6 0 0 0 6 6z"/><path d="M12 21a2.4 2.4 0 0 1-2.4-2.4c0-1.8 2.4-3.4 2.4-3.4s2.4 1.6 2.4 3.4A2.4 2.4 0 0 1 12 21z"/>',
+    security: '<path d="M12 3.5l7 2.8v5.2c0 4.6-3 7.8-7 9-4-1.2-7-4.4-7-9V6.3z"/><path d="M12 15s-3-1.8-3-3.8A1.6 1.6 0 0 1 12 10.4a1.6 1.6 0 0 1 3 .8c0 2-3 3.8-3 3.8z"/>',
     glass: '', // drawn by glassIcon(), with its water level
     battery: '', // drawn by batteryIcon(), with its charge
     chevron: '<path d="m6 9.5 6 6 6-6"/>',
@@ -99,7 +110,7 @@
     if (notice.kind === 'error') announce(notice.text);
   }
 
-  /** A saved state: schemaVersion 2 with exactly the thirteen values, or schemaVersion 1 with exactly the first four. */
+  /** A saved state: schemaVersion 2 with exactly the seventeen values, or schemaVersion 1 with exactly the first four. */
   function valid(s) {
     if (!s || typeof s !== 'object' || Array.isArray(s) || (s.schemaVersion !== 1 && s.schemaVersion !== SCHEMA)) return false;
     const keys = s.schemaVersion === 1 ? METRICS_V1 : METRICS;
@@ -304,12 +315,33 @@
     log(on ? 'Editing by hand turned on.' : 'Editing by hand turned off.');
   }
 
+  /** Romance is its own bar, shown only for a Partner relationship (off by default: not every companion is romantic).
+      Its values are kept in status.json either way, so switching back and forth loses nothing. */
+  function showRelation(id) {
+    const partner = id === 'partner';
+    $('romance-fact').hidden = !partner;
+    $('romance-edit').hidden = !partner;
+    $('relation-pick').value = id;
+  }
+  function loadRelation() {
+    let id = 'friend';
+    try { const saved = localStorage.getItem(RELATION_KEY); if (saved && Object.prototype.hasOwnProperty.call(RELATIONS, saved)) id = saved; } catch (_) { /* no storage in this frame */ }
+    showRelation(id);
+  }
+  function pickRelation(id) {
+    if (!Object.prototype.hasOwnProperty.call(RELATIONS, id)) return;
+    showRelation(id);
+    try { localStorage.setItem(RELATION_KEY, id); } catch (_) { /* the choice lasts for this session only */ }
+    log(`Relationship set to ${RELATIONS[id]}.`);
+  }
+
   function init() {
     document.body.appendChild(live);
     drawIcons();
     buildBars();
     loadTheme();
     loadEditing();
+    loadRelation();
     $('version').textContent = `Status Bar ${APP_VERSION}`;
     try {
       localStorage.setItem('__status_bar_test__', '1'); localStorage.removeItem('__status_bar_test__'); localEnabled = true;
@@ -332,6 +364,7 @@
     $('refresh').addEventListener('click', () => readSaved(false));
     for (const button of document.querySelectorAll('.fact-main[aria-controls]')) button.addEventListener('click', () => toggleGroup(button));
     $('edit-toggle').addEventListener('change', (ev) => pickEditing(ev.target.checked));
+    $('relation-pick').addEventListener('change', (ev) => pickRelation(ev.target.value));
     $('clear').addEventListener('click', () => { $('log').replaceChildren(); log('Activity log cleared.'); });
     $('theme-pick').addEventListener('change', (ev) => pickTheme(ev.target.value));
     window.addEventListener('message', receive);

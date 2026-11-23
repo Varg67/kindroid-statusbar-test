@@ -37,9 +37,9 @@ O painel fica em `src/screen/`, no mesmo formato da tela do Clotheskin: `index.h
 | `PATH` | `status.json` | Arquivo lido/gravado no host. |
 | `LOCAL_KEY` | `kindroid.status-bar.demo.v2` | Chave do backup em `localStorage`. |
 | `SCHEMA` | `2` | Versão gravada do esquema. |
-| `METRICS` | `energy, satiety, hydration, rest, health, hygiene, mood, social, closeness, socialBattery, friends, heard, stress` | Todos os valores, na ordem da tela. `satiety`…`hygiene` são sub-barras de `energy`; `closeness`…`heard` são sub-barras de `social`. |
-| `DEFAULTS` | `{energy:74, satiety:68, hydration:57, rest:62, health:90, hygiene:75, mood:86, social:48, closeness:72, socialBattery:55, friends:40, heard:66, stress:23}` | Valores iniciais / reset. |
-| `DELTA` | `{energy:-4, satiety:-3, hydration:-5, rest:-2, health:-1, hygiene:-4, mood:2, social:-1, closeness:-1, socialBattery:-3, friends:-2, heard:-1, stress:3}` | Variação do "tick" de demonstração. |
+| `METRICS` | `energy, satiety, hydration, rest, health, hygiene, mood, social, closeness, socialBattery, friends, heard, romance, affection, attraction, security, stress` | Todos os valores, na ordem da tela. `satiety`…`hygiene` são sub-barras de `energy`; `closeness`…`heard`, de `social`; `affection`…`security`, de `romance`. |
+| `DEFAULTS` | `{energy:74, satiety:68, hydration:57, rest:62, health:90, hygiene:75, mood:86, social:48, closeness:72, socialBattery:55, friends:40, heard:66, romance:64, affection:70, attraction:58, security:66, stress:23}` | Valores iniciais / reset. |
+| `DELTA` | `{energy:-4, satiety:-3, hydration:-5, rest:-2, health:-1, hygiene:-4, mood:2, social:-1, closeness:-1, socialBattery:-3, friends:-2, heard:-1, romance:-1, affection:-2, attraction:-1, security:0, stress:3}` | Variação do "tick" de demonstração. |
 
 ## Protocolo da ponte
 
@@ -86,6 +86,10 @@ Antes de ler, uma gravação ainda no *debounce* é enviada na hora (o host resp
 
 A edição é uma opção (**Settings → Edit the values by hand**), desligada por padrão: quem deve atualizar o status é o companheiro. Ligada, aparece o cartão **Edit by hand** com os controles deslizantes, o tick e o reset. A escolha, como o tema, fica no `localStorage` quando a moldura permite (`kindroid.status-bar.edit`, `kindroid.status-bar.theme`).
 
+## Relação e romance
+
+**Settings → Relationship** escolhe *Friend* (padrão) ou *Partner (romance)* (`kindroid.status-bar.relationship`). Com *Partner*, aparecem a barra **Romance** e suas linhas no editor manual. Os valores de romance ficam sempre no `status.json`; a escolha só decide se eles aparecem.
+
 ## Ciclo de vida
 
 1. **Inicialização** — testa `localStorage`, carrega o backup local se válido e renderiza.
@@ -108,7 +112,7 @@ A função `valid()` exige:
 - objeto não-array com `schemaVersion` igual a `1` ou `2`;
 - `revision` inteiro seguro ≥ 0;
 - `updatedAt` string parseável como data;
-- `values` com **exatamente** as chaves da versão, cada uma inteira entre 0 e 100: no `2`, `energy`, `satiety`, `hydration`, `rest`, `health`, `hygiene`, `mood`, `social`, `closeness`, `socialBattery`, `friends`, `heard`, `stress`; no `1`, `energy`, `mood`, `social`, `stress`.
+- `values` com **exatamente** as chaves da versão, cada uma inteira entre 0 e 100: no `2`, `energy`, `satiety`, `hydration`, `rest`, `health`, `hygiene`, `mood`, `social`, `closeness`, `socialBattery`, `friends`, `heard`, `romance`, `affection`, `attraction`, `security`, `stress`; no `1`, `energy`, `mood`, `social`, `stress`.
 
 `copyState()` sempre devolve um estado `2`: num estado `1`, completa as sub-barras com `DEFAULTS`. O arquivo no host passa a ser `2` na próxima gravação.
 

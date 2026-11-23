@@ -19,7 +19,7 @@
         "values": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["energy", "satiety", "hydration", "rest", "health", "hygiene", "mood", "social", "closeness", "socialBattery", "friends", "heard", "stress"],
+          "required": ["energy", "satiety", "hydration", "rest", "health", "hygiene", "mood", "social", "closeness", "socialBattery", "friends", "heard", "romance", "affection", "attraction", "security", "stress"],
           "properties": {
             "energy": { "$ref": "#/$defs/percent" },
             "satiety": { "$ref": "#/$defs/percent", "description": "Sub-barra de energy: saciedade (maior é melhor)." },
@@ -33,6 +33,10 @@
             "socialBattery": { "$ref": "#/$defs/percent", "description": "Sub-barra de social: disposição para interagir; cheia = com vontade de conversar." },
             "friends": { "$ref": "#/$defs/percent", "description": "Sub-barra de social: contato com outras pessoas (amigos, família, colegas)." },
             "heard": { "$ref": "#/$defs/percent", "description": "Sub-barra de social: sentir-se ouvido e valorizado (maior é melhor)." },
+            "romance": { "$ref": "#/$defs/percent", "description": "Barra de romance; só aparece com a relação Partner, mas é sempre gravada." },
+            "affection": { "$ref": "#/$defs/percent", "description": "Sub-barra de romance: carinho e contato físico." },
+            "attraction": { "$ref": "#/$defs/percent", "description": "Sub-barra de romance: paixão, desejo, a faísca." },
+            "security": { "$ref": "#/$defs/percent", "description": "Sub-barra de romance: se sente seguro e confiante na relação." },
             "stress": { "$ref": "#/$defs/percent" }
           }
         }

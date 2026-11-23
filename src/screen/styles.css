@@ -89,6 +89,7 @@ button, input, select { font: inherit; color: inherit; }
 .card-body-top { padding-top: 14px; }
 .edit-list { display: grid; gap: 10px; margin: 8px 4px 0; }
 .edit-row { display: flex; flex-direction: column; }
+.edit-group { display: grid; gap: 10px; }
 .edit-sub { margin-left: 16px; padding-left: 10px; border-left: 2px solid var(--line-soft); }
 .meta { margin: 12px 4px 0; font-size: .88rem; color: var(--muted); }
 

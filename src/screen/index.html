@@ -124,6 +124,40 @@
               </div>
             </div>
           </div>
+          <!-- Romance: its own bar, only for a Partner relationship (Settings). -->
+          <div class="fact fact-group" id="romance-fact" hidden>
+            <button class="fact-main" type="button" id="romance-toggle" aria-expanded="false" aria-controls="romance-subs">
+              <span class="row-icon" data-icon="romance"></span>
+              <span class="fact-text">
+                <span class="metric-head"><span class="metric-name" id="romance-name">Romance</span><span class="metric-end"><span class="metric-value" id="romance-value">64%</span><span class="chev" data-icon="chevron" data-size="18"></span></span></span>
+                <span class="bar" id="romance-bar" role="meter" aria-labelledby="romance-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"></span>
+                <span class="sr-only">Show what romance is made of</span>
+              </span>
+            </button>
+            <div class="subs" id="romance-subs" role="group" aria-label="What romance is made of" hidden>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" data-icon="affection" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="affection-name">Affection</span><span class="metric-value" id="affection-value">70%</span></span>
+                  <span class="bar bar-sub" id="affection-bar" role="meter" aria-labelledby="affection-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"></span>
+                </span>
+              </div>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" data-icon="attraction" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="attraction-name">Attraction</span><span class="metric-value" id="attraction-value">58%</span></span>
+                  <span class="bar bar-sub" id="attraction-bar" role="meter" aria-labelledby="attraction-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58"></span>
+                </span>
+              </div>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" data-icon="security" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="security-name">Security</span><span class="metric-value" id="security-value">66%</span></span>
+                  <span class="bar bar-sub" id="security-bar" role="meter" aria-labelledby="security-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="66"></span>
+                </span>
+              </div>
+            </div>
+          </div>
           <div class="fact">
             <span class="row-icon" data-icon="pulse"></span>
             <span class="fact-text">
@@ -162,6 +196,12 @@
           <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="socialBattery">Social battery</label><output class="metric-value" id="socialBattery-out" for="socialBattery">55%</output></span><input class="ruler" id="socialBattery" type="range" min="0" max="100" step="1" value="55"></div>
           <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="friends">Friends</label><output class="metric-value" id="friends-out" for="friends">40%</output></span><input class="ruler" id="friends" type="range" min="0" max="100" step="1" value="40"></div>
           <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="heard">Feeling heard</label><output class="metric-value" id="heard-out" for="heard">66%</output></span><input class="ruler" id="heard" type="range" min="0" max="100" step="1" value="66"></div>
+          <div class="edit-group" id="romance-edit" hidden>
+            <div class="edit-row"><span class="metric-head"><label class="row-label" for="romance">Romance</label><output class="metric-value" id="romance-out" for="romance">64%</output></span><input class="ruler" id="romance" type="range" min="0" max="100" step="1" value="64"></div>
+            <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="affection">Affection</label><output class="metric-value" id="affection-out" for="affection">70%</output></span><input class="ruler" id="affection" type="range" min="0" max="100" step="1" value="70"></div>
+            <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="attraction">Attraction</label><output class="metric-value" id="attraction-out" for="attraction">58%</output></span><input class="ruler" id="attraction" type="range" min="0" max="100" step="1" value="58"></div>
+            <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="security">Security</label><output class="metric-value" id="security-out" for="security">66%</output></span><input class="ruler" id="security" type="range" min="0" max="100" step="1" value="66"></div>
+          </div>
           <div class="edit-row"><span class="metric-head"><label class="row-label" for="stress">Stress</label><output class="metric-value" id="stress-out" for="stress">23%</output></span><input class="ruler" id="stress" type="range" min="0" max="100" step="1" value="23"></div>
         </div>
         <div class="actions">
@@ -200,6 +240,13 @@
           <option value="warm">Warm (default)</option>
           <option value="sage">Sage green</option>
         </select>
+        <h3 class="sub">Relationship</h3>
+        <label class="label" for="relation-pick">Your companion is your</label>
+        <select class="text-input" id="relation-pick">
+          <option value="friend">Friend</option>
+          <option value="partner">Partner (romance)</option>
+        </select>
+        <p class="help">Partner adds the Romance bar: affection, attraction and security.</p>
         <h3 class="sub">Editing</h3>
         <label class="check"><input type="checkbox" id="edit-toggle"><span>Edit the values by hand</span></label>
         <p class="help">Off by default: your companion keeps its status up to date. Turn this on to test or correct the values.</p>

@@ -1,6 +1,7 @@
 // Status Bar screen: four metrics shown as 10-segment glass bars, read from status.json through the Kindroid file
 // bridge (with a browser backup). The companion is meant to keep them up to date; editing by hand is an option in
-// Settings. The data model is identical to v0.1.0 / v0.2.0 (schemaVersion 1). The look follows Clotheskin's UI
+// Settings. Energy opens into what it is tied to: satiety and hydration. Data model: schemaVersion 2 (six values);
+// a schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI
 // rules: colours only from theme.css, own stroke icons, a screen-reader announcer instead of toasts, banners.
 (() => {
   'use strict';
@@ -11,9 +12,13 @@
   const EDIT_KEY = 'kindroid.status-bar.edit';
   const SEGMENTS = 10; // one segment per 10%
   const THEMES = { warm: 'Warm (default)', sage: 'Sage green' };
-  const METRICS = ['energy', 'mood', 'social', 'stress'];
-  const DEFAULTS = Object.freeze({ energy: 74, mood: 86, social: 48, stress: 23 });
-  const DELTA = Object.freeze({ energy: -4, mood: 2, social: -1, stress: 3 });
+  const SCHEMA = 2;
+  const METRICS_V1 = ['energy', 'mood', 'social', 'stress'];
+  // Every value, in screen order. satiety and hydration are the sub-bars of energy (higher is better, like energy).
+  const METRICS = ['energy', 'satiety', 'hydration', 'mood', 'social', 'stress'];
+  const DEFAULTS = Object.freeze({ energy: 74, satiety: 68, hydration: 57, mood: 86, social: 48, stress: 23 });
+  const DELTA = Object.freeze({ energy: -4, satiety: -3, hydration: -5, mood: 2, social: -1, stress: 3 });
+  const LABELS = { energy: 'Energy', satiety: 'Satiety', hydration: 'Hydration', mood: 'Mood', social: 'Social', stress: 'Stress' };
   const LOG_MAX = 6;
 
   // Own icon set (same style as Clotheskin's): 24x24, stroke-based, inherits colour through currentColor.
@@ -23,6 +28,9 @@
     smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c.9 1.4 2.1 2 3.5 2s2.6-.6 3.5-2M9.2 9.6v.3M14.8 9.6v.3"/>',
     users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c0-3.3 2.7-5.2 6-5.2s6 1.9 6 5.2"/><path d="M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.8c1.8.7 3 2.2 3 4.7"/>',
     pulse: '<path d="M3 12h4l2.2-5.5 4.4 11 2.2-5.5H21"/>',
+    chef: '<path d="M7.5 14.5a3.4 3.4 0 0 1-.6-6.7 4.4 4.4 0 0 1 8.3-1.6 3.5 3.5 0 0 1 2.4 6.6"/><path d="M7.5 12.2v7.3h9v-7.3"/><path d="M7.5 16.6h9"/>',
+    glass: '', // drawn by glassIcon(), with its water level
+    chevron: '<path d="m6 9.5 6 6 6-6"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.4-4.2L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.4 4.2L20 15"/><path d="M20 20v-5h-5"/>',
     undo: '<path d="M4 5v5h5"/><path d="M4.8 10A8 8 0 1 1 6 16.5"/>',
@@ -33,7 +41,7 @@
 
   const $ = (id) => document.getElementById(id);
   const now = () => new Date().toISOString();
-  const makeInitial = () => ({ schemaVersion: 1, revision: 0, updatedAt: now(), values: { ...DEFAULTS } });
+  const makeInitial = () => ({ schemaVersion: SCHEMA, revision: 0, updatedAt: now(), values: { ...DEFAULTS } });
   const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
   const standalone = window.parent === window;
 
@@ -52,7 +60,7 @@
       const size = Number(el.getAttribute('data-size')) || 22;
       el.classList.add('icon');
       el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">${ICONS[el.getAttribute('data-icon')] || ICONS.person}</svg>`;
+      el.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">${ICONS[el.getAttribute('data-icon')] !== undefined ? ICONS[el.getAttribute('data-icon')] : ICONS.person}</svg>`;
     }
   }
 
@@ -74,14 +82,21 @@
     if (notice.kind === 'error') announce(notice.text);
   }
 
+  /** A saved state: schemaVersion 2 with exactly the six values, or schemaVersion 1 with exactly the first four. */
   function valid(s) {
-    return !!s && typeof s === 'object' && !Array.isArray(s) && s.schemaVersion === 1 &&
-      Number.isSafeInteger(s.revision) && s.revision >= 0 &&
+    if (!s || typeof s !== 'object' || Array.isArray(s) || (s.schemaVersion !== 1 && s.schemaVersion !== SCHEMA)) return false;
+    const keys = s.schemaVersion === 1 ? METRICS_V1 : METRICS;
+    return Number.isSafeInteger(s.revision) && s.revision >= 0 &&
       typeof s.updatedAt === 'string' && Number.isFinite(Date.parse(s.updatedAt)) &&
       !!s.values && typeof s.values === 'object' && !Array.isArray(s.values) &&
-      Object.keys(s.values).length === 4 && METRICS.every((k) => Number.isInteger(s.values[k]) && s.values[k] >= 0 && s.values[k] <= 100);
+      Object.keys(s.values).length === keys.length && keys.every((k) => Number.isInteger(s.values[k]) && s.values[k] >= 0 && s.values[k] <= 100);
   }
-  function copyState(s) { return { schemaVersion: 1, revision: s.revision, updatedAt: s.updatedAt, values: { ...s.values } }; }
+  /** A clean copy in schemaVersion 2. A v1 state gets the sample satiety and hydration (written back on the next save). */
+  function copyState(s) {
+    const values = {};
+    for (const k of METRICS) values[k] = Object.prototype.hasOwnProperty.call(s.values, k) ? s.values[k] : DEFAULTS[k];
+    return { schemaVersion: SCHEMA, revision: s.revision, updatedAt: s.updatedAt, values };
+  }
 
   function log(message) {
     const item = document.createElement('li'), tm = document.createElement('time');
@@ -104,6 +119,19 @@
       }
     }
   }
+  /** The hydration icon: a glass whose water level follows the value (it empties as hydration drops). */
+  function glassIcon(value) {
+    const top = 4.5, bottom = 19.3, rim = 6.6, level = Math.max(0, Math.min(1, value / 100));
+    const xl = (y) => 6 + (y - 4) * (1.6 / 15.2), xr = (y) => 18 - (y - 4) * (1.6 / 15.2); // the glass narrows to the bottom
+    const s = bottom - level * (bottom - rim), r = (n) => n.toFixed(2);
+    const water = level > 0.02 ? `<path d="M${r(xl(s) + 1)} ${r(s)}H${r(xr(s) - 1)}L${r(xr(bottom) - 1)} ${bottom}H${r(xl(bottom) + 1)}z" fill="currentColor" fill-opacity=".35" stroke="none"/><path d="M${r(xl(s) + 1)} ${r(s)}H${r(xr(s) - 1)}"/>` : '';
+    return `<path d="M6 ${top}h12l-1.6 14.9a1.8 1.8 0 0 1-1.8 1.6H9.4a1.8 1.8 0 0 1-1.8-1.6z"/>${water}`;
+  }
+  function drawGlass(value) {
+    const svg = $('hydration-icon').querySelector('svg');
+    if (svg) svg.innerHTML = glassIcon(value);
+  }
+
   /** Lights the bar: every full 10% is a full segment, the rest fills the next one partly. */
   function showValue(m, value) {
     const v = clamp(Number(value)), step = 100 / SEGMENTS;
@@ -114,6 +142,13 @@
     $(`${m}-value`).textContent = `${v}%`;
     $(`${m}-out`).textContent = `${v}%`;
     $(m).setAttribute('aria-valuetext', `${v}%`);
+    if (m === 'hydration') drawGlass(v);
+  }
+
+  /** Energy opens into its two sub-bars (kept open or closed only while the panel is open). */
+  function toggleEnergy(open) {
+    $('energy-toggle').setAttribute('aria-expanded', String(open));
+    $('energy-subs').hidden = !open;
   }
   function whenText(iso) {
     const d = new Date(iso), today = new Date().toDateString() === d.toDateString();
@@ -150,7 +185,7 @@
     writeTimer = setTimeout(writeNow, 140);
   }
   function commit(values, label) {
-    state = { schemaVersion: 1, revision: state.revision + 1, updatedAt: now(), values: { ...values } };
+    state = { schemaVersion: SCHEMA, revision: state.revision + 1, updatedAt: now(), values: { ...values } };
     editCount++;
     persistLocal(); render(); log(label); scheduleHostWrite();
   }
@@ -259,7 +294,7 @@
     for (const m of METRICS) {
       const input = $(m);
       input.addEventListener('input', () => showValue(m, input.value));
-      input.addEventListener('change', () => commit({ ...state.values, [m]: clamp(Number(input.value)) }, `${m[0].toUpperCase() + m.slice(1)} set to ${input.value}%.`));
+      input.addEventListener('change', () => commit({ ...state.values, [m]: clamp(Number(input.value)) }, `${LABELS[m]} set to ${input.value}%.`));
     }
     $('tick').addEventListener('click', () => {
       const values = {};
@@ -269,6 +304,7 @@
     $('reset').addEventListener('click', () => { commit({ ...DEFAULTS }, 'Reset sample metrics.'); announce('Sample values restored.'); });
     $('export').addEventListener('click', exportJSON);
     $('refresh').addEventListener('click', () => readSaved(false));
+    $('energy-toggle').addEventListener('click', () => toggleEnergy($('energy-toggle').getAttribute('aria-expanded') !== 'true'));
     $('edit-toggle').addEventListener('change', (ev) => pickEditing(ev.target.checked));
     $('clear').addEventListener('click', () => { $('log').replaceChildren(); log('Activity log cleared.'); });
     $('theme-pick').addEventListener('change', (ev) => pickTheme(ev.target.value));

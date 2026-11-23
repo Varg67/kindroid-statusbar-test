@@ -47,6 +47,8 @@ Verifique:
 
 - [ ] Modo standalone (abrindo o arquivo direto) funciona e persiste no `localStorage`.
 - [ ] As barras mostram os valores (10 segmentos, o último parcial) nos dois temas.
+- [ ] Tocar na Energia abre e fecha Saciedade e Hidratação; o copo esvazia com o valor.
+- [ ] Um `status.json` com `schemaVersion: 1` ainda é lido.
 - [ ] Com **Edit the values by hand** ligado: sliders, tick e reset funcionam; desligado, o editor some.
 - [ ] Refresh status e exportação funcionam.
 - [ ] Layout responsivo abaixo de 570 px.

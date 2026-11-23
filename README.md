@@ -50,6 +50,7 @@ Este projeto existe para **validar a infraestrutura** necessária a um futuro pa
 
 | Recurso | Descrição |
 | --- | --- |
+| ⚡ Energia detalhada | Tocar na Energia abre duas sub-barras ligadas a ela: **Satiety** (saciedade, ícone de chapéu de chef) e **Hydration** (hidratação, um copo que esvazia junto com o valor). |
 | 📊 Barras de 10 segmentos | Cada segmento vale 10%; o último aceso enche em parte (74% = 7 cheios + 0,4). Vidro líquido no tema do app. |
 | ✏️ Edição manual (opcional) | Desligada por padrão. Em **Settings → Edit the values by hand**: controles deslizantes, tick de demonstração (`energia −4`, `humor +2`, `social −1`, `estresse +3`) e reset. |
 | 💾 Persistência dupla | Grava no host Kindroid (`status.json`) e mantém backup no `localStorage`. |
@@ -125,19 +126,23 @@ tar -czf code/l2db25ce23fa61463f3ab.tar.gz -C src kin.json screen
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "revision": 0,
   "updatedAt": "2026-11-17T06:00:00.000Z",
-  "values": { "energy": 74, "mood": 86, "social": 48, "stress": 23 }
+  "values": { "energy": 74, "satiety": 68, "hydration": 57, "mood": 86, "social": 48, "stress": 23 }
 }
 ```
 
 | Campo | Tipo | Regra |
 | --- | --- | --- |
-| `schemaVersion` | inteiro | Sempre `1` nesta versão. |
+| `schemaVersion` | inteiro | `2` (gravado pelo painel). Um arquivo `1` ainda é lido e convertido. |
 | `revision` | inteiro ≥ 0 | Incrementado a cada alteração. |
 | `updatedAt` | string ISO 8601 | Momento da última alteração. |
-| `values.*` | inteiro 0–100 | Exatamente as chaves `energy`, `mood`, `social`, `stress`. |
+| `values.*` | inteiro 0–100 | Exatamente as chaves `energy`, `satiety`, `hydration`, `mood`, `social`, `stress` (no `1`: só `energy`, `mood`, `social`, `stress`). |
+
+`satiety` e `hydration` são as sub-barras da energia. Como a energia, **maior é melhor**. Por enquanto os três valores são independentes: a regra que liga a energia a eles ainda não foi definida.
+
+Ao ler um arquivo `schemaVersion: 1`, o painel completa `satiety` e `hydration` com os valores de exemplo e grava como `2` na próxima alteração.
 
 Esquema formal: [`schemas/status.schema.json`](schemas/status.schema.json).
 
@@ -155,7 +160,9 @@ Para reportar vulnerabilidades, veja [`SECURITY.md`](SECURITY.md).
 - [x] **v0.1.0** — Protótipo inicial com as quatro métricas.
 - [x] **v0.2.0** — Adaptação ao formato de painel do Kindroid, ponte de arquivos e diagnóstico.
 - [ ] Testes automatizados de validação do esquema e da ponte (mock do host).
-- [ ] Migração de esquema (`schemaVersion` 2) com métricas configuráveis.
+- [x] Esquema `schemaVersion` 2 com as sub-barras da energia (saciedade e hidratação), lendo arquivos `1`.
+- [ ] Regra que liga a energia à saciedade e à hidratação.
+- [ ] Atualização pelo próprio companheiro.
 - [ ] Histórico/gráfico de evolução das métricas.
 - [ ] Integração opcional com dados reais do Kin, mediante permissão explícita.
 - [ ] Internacionalização (pt-BR / en).

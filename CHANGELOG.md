@@ -14,6 +14,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Templates de issue e pull request, `.editorconfig` e `.gitignore`.
 - Seletor de tema em **Settings** (*Warm* ou *Sage green*), como no Clotheskin.
 - Ícone do app (`screen/assets/icon.svg`) e regras de UI em `docs/UI.md`.
+- Energia detalhada: tocar na barra de energia abre duas sub-barras, **Satiety** (chapéu de chef) e **Hydration** (um copo que esvazia junto com o valor). Também no editor manual.
+- Esquema `schemaVersion: 2` com `satiety` e `hydration`; arquivos `schemaVersion: 1` continuam sendo lidos e são convertidos na próxima gravação.
 - Barras de status com 10 segmentos de vidro líquido (um por 10%, o último parcial), no lugar dos controles deslizantes.
 - Opção **Edit the values by hand** em Settings (desligada por padrão): o cartão de edição manual só aparece com ela.
 - **Refresh status** e leitura silenciosa quando o painel volta a ficar visível, para mostrar o que o companheiro gravou.
@@ -25,7 +27,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - O status na tela principal passa a ser só leitura: o objetivo é que o próprio companheiro o atualize. O tick e o reset foram para o editor manual; a exportação foi para Settings.
 - Uma leitura do host só é ignorada se houve edição **durante** a leitura (antes: qualquer edição desde a abertura bloqueava novas leituras).
 - Avisos passageiros (*toasts*) trocados por anúncios a leitores de tela e por *banners* no cartão (erro de gravação com **Try again**).
-- Modelo de dados e protocolo da ponte inalterados (`schemaVersion: 1`).
+- Protocolo da ponte inalterado.
 
 ## [0.2.0] - 2026-11-17
 

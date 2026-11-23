@@ -69,10 +69,27 @@ button, input, select { font: inherit; color: inherit; }
 .seg-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--accent); background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 70%, var(--accent-deep) 100%); transition: width .35s ease; }
 .seg::after { content: ""; position: absolute; top: 2px; left: 3px; right: 3px; height: 4px; border-radius: var(--radius-pill); background: var(--glass-border); opacity: .55; pointer-events: none; }
 
+/* a fact that opens: Energy shows its sub-bars (satiety, hydration) when tapped */
+.fact-group { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+.fact-main { display: flex; gap: 12px; align-items: center; width: 100%; padding: 10px 14px 10px 10px; background: none; border: 0; border-radius: var(--radius-md); text-align: left; cursor: pointer; }
+.metric-end { display: inline-flex; align-items: center; gap: 4px; }
+.chev { color: var(--muted); transition: transform .25s ease; }
+.fact-main[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.subs { display: grid; gap: 10px; margin: 0 14px 12px 60px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+.sub-row { display: flex; gap: 10px; align-items: center; }
+.row-icon.sub-icon { width: 32px; height: 32px; }
+.sub-name { font-size: .95rem; font-weight: 650; }
+.bar.bar-sub { margin-top: 6px; padding: 3px; gap: 3px; }
+.bar-sub .seg { height: 11px; border-radius: 4px; }
+.bar-sub .seg:first-child { border-radius: var(--radius-pill) 4px 4px var(--radius-pill); }
+.bar-sub .seg:last-child { border-radius: 4px var(--radius-pill) var(--radius-pill) 4px; }
+.bar-sub .seg::after { top: 2px; height: 3px; }
+
 /* manual editing (an option in Settings) */
 .card-body-top { padding-top: 14px; }
 .edit-list { display: grid; gap: 10px; margin: 8px 4px 0; }
 .edit-row { display: flex; flex-direction: column; }
+.edit-sub { margin-left: 16px; padding-left: 10px; border-left: 2px solid var(--line-soft); }
 .meta { margin: 12px 4px 0; font-size: .88rem; color: var(--muted); }
 
 /* buttons */

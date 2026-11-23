@@ -70,7 +70,19 @@ Uma mensagem é ignorada se:
 4. `kin` não for `files.read` nem `files.write`;
 5. `path` estiver presente e for diferente de `status.json`.
 
-Para `files.read`, a resposta só é aplicada se houver uma requisição pendente, se `ok !== false`, se o corpo for JSON válido conforme o esquema **e** se o usuário não tiver feito edições desde o carregamento (`isDirty`). Neste último caso, as edições locais prevalecem e são regravadas no host.
+Para `files.read`, a resposta só é aplicada se houver uma requisição pendente, se `ok !== false`, se o corpo for JSON válido conforme o esquema **e** se o usuário não tiver editado nada enquanto a leitura estava em andamento (`editCount` mudou desde o pedido). Neste último caso, as edições locais prevalecem e são regravadas no host.
+
+### Quando o painel lê
+
+- Ao abrir (dentro do Kindroid).
+- Ao tocar em **Refresh status**.
+- Em silêncio, quando o painel volta a ficar visível (`visibilitychange`): só registra no log se o estado mudou. É assim que o painel pega o que o companheiro gravou.
+
+Antes de ler, uma gravação ainda no *debounce* é enviada na hora (o host responde em ordem, então a leitura já vê essa gravação). Se a última gravação falhou, o painel **não lê**: mostra o banner de erro com **Try again**, para não trocar edições ainda não salvas por um arquivo mais antigo.
+
+## Edição manual
+
+A edição é uma opção (**Settings → Edit the values by hand**), desligada por padrão: quem deve atualizar o status é o companheiro. Ligada, aparece o cartão **Edit by hand** com os controles deslizantes, o tick e o reset. A escolha, como o tema, fica no `localStorage` quando a moldura permite (`kindroid.status-bar.edit`, `kindroid.status-bar.theme`).
 
 ## Ciclo de vida
 

@@ -46,7 +46,9 @@ python3 -m http.server 8080 --directory src
 Verifique:
 
 - [ ] Modo standalone (abrindo o arquivo direto) funciona e persiste no `localStorage`.
-- [ ] Sliders, tick, reset, exportação e recarregamento funcionam.
+- [ ] As barras mostram os valores (10 segmentos, o último parcial) nos dois temas.
+- [ ] Com **Edit the values by hand** ligado: sliders, tick e reset funcionam; desligado, o editor some.
+- [ ] Refresh status e exportação funcionam.
 - [ ] Layout responsivo abaixo de 570 px.
 - [ ] Nenhum erro no console.
 

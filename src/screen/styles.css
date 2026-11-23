@@ -48,7 +48,7 @@ button, input, select { font: inherit; color: inherit; }
 .card-body { padding: 0 14px 16px; }
 .section-title { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 2px 4px 8px; font-weight: 700; }
 
-/* the four metrics: one fact row each, with its ruler under the label */
+/* the four metrics: one fact row each, with its bar under the name */
 .facts { display: grid; gap: 8px; margin-bottom: 14px; }
 .fact { display: flex; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; border-radius: var(--radius-md); box-shadow: var(--shadow-glass); }
 .fact-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
@@ -57,7 +57,22 @@ button, input, select { font: inherit; color: inherit; }
 .metric-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .metric-name { font-size: 1.05rem; font-weight: 650; }
 .metric-value { font-weight: 700; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
-.ruler { width: 100%; margin: 6px 0 0; accent-color: var(--accent); min-height: 24px; cursor: pointer; }
+.ruler { width: 100%; margin: 2px 0 0; accent-color: var(--accent); min-height: 24px; cursor: pointer; }
+
+/* the bar: 10 glass segments, one per 10%. The last lit segment fills partly (74% = 7 full + 0.4).
+   Each segment is a small capsule of glass: a tinted well when empty, accent liquid when lit, and the same
+   light streak on top of both, so the bar reads as one piece of glass. Only theme tokens. */
+.bar { display: flex; gap: 4px; margin-top: 8px; padding: 4px; border-radius: var(--radius-pill); background: var(--field); border: 1px solid var(--glass-border); box-shadow: inset 0 1px 3px var(--line), var(--shadow-glass); }
+.seg { position: relative; flex: 1 1 0; height: 16px; border-radius: 5px; overflow: hidden; background: var(--line-soft); box-shadow: inset 0 1px 2px var(--line); }
+.seg:first-child { border-radius: var(--radius-pill) 5px 5px var(--radius-pill); }
+.seg:last-child { border-radius: 5px var(--radius-pill) var(--radius-pill) 5px; }
+.seg-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--accent); background: linear-gradient(180deg, var(--accent) 0%, var(--accent-hover) 70%, var(--accent-deep) 100%); transition: width .35s ease; }
+.seg::after { content: ""; position: absolute; top: 2px; left: 3px; right: 3px; height: 4px; border-radius: var(--radius-pill); background: var(--glass-border); opacity: .55; pointer-events: none; }
+
+/* manual editing (an option in Settings) */
+.card-body-top { padding-top: 14px; }
+.edit-list { display: grid; gap: 10px; margin: 8px 4px 0; }
+.edit-row { display: flex; flex-direction: column; }
 .meta { margin: 12px 4px 0; font-size: .88rem; color: var(--muted); }
 
 /* buttons */
@@ -74,6 +89,8 @@ button, input, select { font: inherit; color: inherit; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent-deep); font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 24px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .actions .btn { flex: 1 1 auto; min-width: 0; padding-left: 10px; padding-right: 10px; }
+.actions-start { margin-top: 2px; }
+.actions-start .btn { flex: 0 1 auto; }
 
 /* notices */
 .banner { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 11px 14px; border-radius: var(--radius-sm); font-size: .92rem; flex-wrap: wrap; }
@@ -87,6 +104,8 @@ button, input, select { font: inherit; color: inherit; }
 .reader > summary { padding: 14px 16px; font-size: 1rem; cursor: pointer; font-weight: 650; min-height: 48px; }
 .reader-body { padding: 0 16px 18px; display: grid; gap: 6px; }
 .sub { margin: 10px 0 2px; font-size: .95rem; }
+.check { display: flex; gap: 10px; align-items: flex-start; min-height: 32px; font-size: .92rem; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
 .label { display: block; font-size: .85rem; color: var(--muted); margin-top: 4px; font-weight: 650; }
 .help { margin: 2px 0 4px; font-size: .85rem; color: var(--muted); }
 .text-input { width: 100%; min-height: 46px; padding: 10px 18px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--field); color: var(--text); }

@@ -32,7 +32,7 @@ Desenvolvido para o **Apps Workshop do Kindroid (alpha)**.
 
 ## Visão geral
 
-O **Status Bar** é um *panel* (tela embutida) open source criado para o **Apps Workshop do Kindroid**, o ambiente de mini‑apps atualmente em fase alpha. Ele mostra um cartão de perfil de demonstração com quatro indicadores — **Energia**, **Humor**, **Social** e **Estresse** — que podem ser ajustados manualmente, simulados por um "tick" determinístico e salvos entre sessões.
+O **Status Bar** é um *panel* (tela embutida) open source criado para o **Apps Workshop do Kindroid**, o ambiente de mini‑apps atualmente em fase alpha. Ele mostra um cartão de perfil de demonstração com quatro indicadores — **Energia**, **Humor**, **Social** e **Estresse** — exibidos como barras de 10 segmentos e salvos entre sessões. O objetivo é que o **próprio companheiro** atualize esses valores; a edição manual é só uma opção em **Settings**.
 
 > [!IMPORTANT]
 > Os valores são **fictícios e controlados manualmente**. O painel **não lê nem altera** atributos reais de nenhum Kin. É um ambiente de testes (sandbox).
@@ -50,10 +50,10 @@ Este projeto existe para **validar a infraestrutura** necessária a um futuro pa
 
 | Recurso | Descrição |
 | --- | --- |
-| 🎚️ Controles deslizantes | Ajuste de cada métrica de 0 a 100%, com feedback em tempo real. |
-| ↻ Tick de demonstração | Aplica uma variação determinística (`energia −4`, `humor +2`, `social −1`, `estresse +3`). |
+| 📊 Barras de 10 segmentos | Cada segmento vale 10%; o último aceso enche em parte (74% = 7 cheios + 0,4). Vidro líquido no tema do app. |
+| ✏️ Edição manual (opcional) | Desligada por padrão. Em **Settings → Edit the values by hand**: controles deslizantes, tick de demonstração (`energia −4`, `humor +2`, `social −1`, `estresse +3`) e reset. |
 | 💾 Persistência dupla | Grava no host Kindroid (`status.json`) e mantém backup no `localStorage`. |
-| 🔄 Recarregar estado | Solicita novamente o arquivo salvo ao host, sem sobrescrever edições locais. |
+| 🔄 Atualizar status | **Refresh status** lê o `status.json` de novo; o painel também confere sozinho quando volta a ficar visível. Edições locais nunca são sobrescritas. |
 | ⬇️ Exportar JSON | Baixa um *snapshot* do estado atual (`status-bar-state.json`). |
 | 🩺 Diagnóstico | Mostra o estado da ponte com o host e o tipo de persistência em uso. |
 | 📝 Log de atividades | Histórico das últimas 6 ações, na seção recolhível **Activity**. |

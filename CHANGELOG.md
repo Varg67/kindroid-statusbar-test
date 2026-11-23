@@ -14,11 +14,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Templates de issue e pull request, `.editorconfig` e `.gitignore`.
 - Seletor de tema em **Settings** (*Warm* ou *Sage green*), como no Clotheskin.
 - Ícone do app (`screen/assets/icon.svg`) e regras de UI em `docs/UI.md`.
+- Barras de status com 10 segmentos de vidro líquido (um por 10%, o último parcial), no lugar dos controles deslizantes.
+- Opção **Edit the values by hand** em Settings (desligada por padrão): o cartão de edição manual só aparece com ela.
+- **Refresh status** e leitura silenciosa quando o painel volta a ficar visível, para mostrar o que o companheiro gravou.
 
 ### Alterado
 - A tela passa a usar a UI e as regras de UI do Clotheskin, para consistência visual: tokens de `theme.css` (cópia idêntica), vidro claro com acento coral, cartão com linhas de métrica, botões em pílula, ícones próprios e uma coluna de ~390 pt.
 - A tela foi dividida em `index.html`, `theme.css`, `styles.css` e `app.js`, como no Clotheskin.
 - Diagnóstico, log e informações viraram seções recolhíveis (**Diagnostics**, **Activity**, **Settings**); o nome do app fica só para leitores de tela, porque o Kindroid já o mostra.
+- O status na tela principal passa a ser só leitura: o objetivo é que o próprio companheiro o atualize. O tick e o reset foram para o editor manual; a exportação foi para Settings.
+- Uma leitura do host só é ignorada se houve edição **durante** a leitura (antes: qualquer edição desde a abertura bloqueava novas leituras).
 - Avisos passageiros (*toasts*) trocados por anúncios a leitores de tela e por *banners* no cartão (erro de gravação com **Try again**).
 - Modelo de dados e protocolo da ponte inalterados (`schemaVersion: 1`).
 

@@ -1,12 +1,15 @@
-// Status Bar screen: four fictional metrics, saved through the Kindroid file bridge with a browser backup.
-// The data model is identical to v0.1.0 / v0.2.0 (schemaVersion 1). The look follows Clotheskin's UI rules:
-// colours only from theme.css, own stroke icons, a screen-reader announcer instead of toasts, banners for problems.
+// Status Bar screen: four metrics shown as 10-segment glass bars, read from status.json through the Kindroid file
+// bridge (with a browser backup). The companion is meant to keep them up to date; editing by hand is an option in
+// Settings. The data model is identical to v0.1.0 / v0.2.0 (schemaVersion 1). The look follows Clotheskin's UI
+// rules: colours only from theme.css, own stroke icons, a screen-reader announcer instead of toasts, banners.
 (() => {
   'use strict';
   const APP_VERSION = '0.2.0';
   const PATH = 'status.json';
   const LOCAL_KEY = 'kindroid.status-bar.demo.v2';
   const THEME_KEY = 'kindroid.status-bar.theme';
+  const EDIT_KEY = 'kindroid.status-bar.edit';
+  const SEGMENTS = 10; // one segment per 10%
   const THEMES = { warm: 'Warm (default)', sage: 'Sage green' };
   const METRICS = ['energy', 'mood', 'social', 'stress'];
   const DEFAULTS = Object.freeze({ energy: 74, mood: 86, social: 48, stress: 23 });
@@ -20,6 +23,7 @@
     smile: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14c.9 1.4 2.1 2 3.5 2s2.6-.6 3.5-2M9.2 9.6v.3M14.8 9.6v.3"/>',
     users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c0-3.3 2.7-5.2 6-5.2s6 1.9 6 5.2"/><path d="M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.8c1.8.7 3 2.2 3 4.7"/>',
     pulse: '<path d="M3 12h4l2.2-5.5 4.4 11 2.2-5.5H21"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.4-4.2L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.4 4.2L20 15"/><path d="M20 20v-5h-5"/>',
     undo: '<path d="M4 5v5h5"/><path d="M4.8 10A8 8 0 1 1 6 16.5"/>',
     download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/>',
@@ -33,8 +37,10 @@
   const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
   const standalone = window.parent === window;
 
-  let state = makeInitial(), localEnabled = false, hostSeen = false, isDirty = false;
-  let initialRequestPending = false, writeTimer = 0;
+  let state = makeInitial(), localEnabled = false, hostSeen = false;
+  // editCount: edits made on this screen. A read answered after an edit never replaces that edit.
+  let editCount = 0, readPending = false, readEditCount = 0, readQuiet = false;
+  let writeTimer = 0, writeFailed = false;
   let expectedParentOrigin = '*';
   try {
     if (document.referrer) { const u = new URL(document.referrer); if (/^https?:$/.test(u.protocol)) expectedParentOrigin = u.origin; }
@@ -87,15 +93,38 @@
     while ($('log').children.length > LOG_MAX) $('log').lastElementChild.remove();
   }
 
+  /** The segments of each bar, built once: a well with a fill inside. */
+  function buildBars() {
+    for (const m of METRICS) {
+      const bar = $(`${m}-bar`);
+      for (let i = 0; i < SEGMENTS; i++) {
+        const seg = document.createElement('span'), fill = document.createElement('span');
+        seg.className = 'seg'; fill.className = 'seg-fill';
+        seg.appendChild(fill); bar.appendChild(seg);
+      }
+    }
+  }
+  /** Lights the bar: every full 10% is a full segment, the rest fills the next one partly. */
   function showValue(m, value) {
-    $(`${m}-value`).textContent = `${value}%`;
-    $(m).setAttribute('aria-valuetext', `${value}%`);
+    const v = clamp(Number(value)), step = 100 / SEGMENTS;
+    const fills = $(`${m}-bar`).querySelectorAll('.seg-fill');
+    for (let i = 0; i < fills.length; i++) fills[i].style.width = `${Math.max(0, Math.min(1, (v - i * step) / step)) * 100}%`;
+    $(`${m}-bar`).setAttribute('aria-valuenow', String(v));
+    $(`${m}-bar`).setAttribute('aria-valuetext', `${v}%`);
+    $(`${m}-value`).textContent = `${v}%`;
+    $(`${m}-out`).textContent = `${v}%`;
+    $(m).setAttribute('aria-valuetext', `${v}%`);
+  }
+  function whenText(iso) {
+    const d = new Date(iso), today = new Date().toDateString() === d.toDateString();
+    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return today ? time : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`;
   }
   function render() {
     for (const m of METRICS) { $(m).value = String(state.values[m]); showValue(m, state.values[m]); }
     $('revision').textContent = String(state.revision);
     $('updated').dateTime = state.updatedAt;
-    $('updated').textContent = new Date(state.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('updated').textContent = whenText(state.updatedAt);
   }
 
   function persistLocal() {
@@ -111,21 +140,33 @@
     $('host-status').className = hostSeen ? 'good' : standalone ? 'warn' : '';
     $('storage-status').textContent = hostSeen ? 'Kindroid files (+ local backup)' : localEnabled ? 'Browser local storage' : 'Session only';
   }
+  function writeNow() {
+    clearTimeout(writeTimer); writeTimer = 0;
+    postKin({ kin: 'files.write', path: PATH, body: JSON.stringify(state) });
+  }
   function scheduleHostWrite() {
     if (standalone) return;
     clearTimeout(writeTimer);
-    writeTimer = setTimeout(() => { postKin({ kin: 'files.write', path: PATH, body: JSON.stringify(state) }); }, 140);
+    writeTimer = setTimeout(writeNow, 140);
   }
   function commit(values, label) {
     state = { schemaVersion: 1, revision: state.revision + 1, updatedAt: now(), values: { ...values } };
-    isDirty = true;
+    editCount++;
     persistLocal(); render(); log(label); scheduleHostWrite();
   }
-  function readSaved() {
-    if (standalone) { log('Standalone mode: using browser storage.'); announce('No Kindroid bridge in a standalone preview.'); return; }
-    initialRequestPending = true;
-    if (!postKin({ kin: 'files.read', path: PATH })) { initialRequestPending = false; log('Could not request Kindroid file.'); }
-    else log('Requested status.json from Kindroid.');
+  function retryWrite() { showBanner(null); writeFailed = false; writeNow(); }
+  /** Asks the host for status.json. `quiet`: a background check (panel shown again), logged only if it changed. */
+  function readSaved(quiet) {
+    if (standalone) { if (!quiet) { log('Standalone mode: using browser storage.'); announce('No Kindroid bridge in a standalone preview.'); } return; }
+    // Edits that Kindroid has not saved yet would be replaced by the older file: save them first.
+    if (writeFailed) { if (!quiet) showWriteFailed(); return; }
+    if (writeTimer) writeNow(); // the host answers in order, so the read sees this write
+    readPending = true; readEditCount = editCount; readQuiet = !!quiet;
+    if (!postKin({ kin: 'files.read', path: PATH })) { readPending = false; if (!quiet) log('Could not request Kindroid file.'); }
+    else if (!quiet) log('Requested status.json from Kindroid.');
+  }
+  function showWriteFailed() {
+    showBanner({ kind: 'error', text: 'Kindroid did not save your last changes. They are kept in this browser for now.', button: 'Try again', onClick: retryWrite });
   }
   function receive(event) {
     if (standalone || event.source !== window.parent) return;
@@ -135,22 +176,26 @@
     if (d.path !== undefined && d.path !== PATH) return;
     hostSeen = true; updateStatus();
     if (d.kin === 'files.read') {
-      if (!initialRequestPending) return;
-      initialRequestPending = false;
-      if (d.ok === false) { log('Kindroid read failed; kept current demo data.'); return; }
+      if (!readPending) return;
+      readPending = false;
+      const quiet = readQuiet;
+      if (d.ok === false) { if (!quiet) log('Kindroid read failed; kept current values.'); return; }
       let saved;
-      try { saved = typeof d.body === 'string' ? JSON.parse(d.body) : d.body; } catch (_) { log('Invalid Kindroid JSON ignored.'); return; }
-      if (!valid(saved)) { log('No valid saved state. Keeping demo values.'); return; }
-      // Never replace user edits made while a read request was in flight.
-      if (isDirty) { log('Saved state arrived after edits; current values preserved.'); scheduleHostWrite(); return; }
-      state = copyState(saved); persistLocal(); render(); log('Restored values from Kindroid files.');
-      announce('Saved values restored.');
+      try { saved = typeof d.body === 'string' ? JSON.parse(d.body) : d.body; } catch (_) { if (!quiet) log('Invalid Kindroid JSON ignored.'); return; }
+      if (!valid(saved)) { if (!quiet) log('No valid saved state. Keeping current values.'); return; }
+      // Never replace edits made while the read was in flight.
+      if (editCount !== readEditCount) { log('Saved state arrived after edits; current values preserved.'); scheduleHostWrite(); return; }
+      const changed = saved.revision !== state.revision || saved.updatedAt !== state.updatedAt;
+      if (changed) { state = copyState(saved); persistLocal(); render(); log('Status updated from Kindroid files.'); }
+      if (!quiet) announce(changed ? 'Status updated.' : 'Status is up to date.');
     }
     if (d.kin === 'files.write') {
       if (d.ok === false) {
+        writeFailed = true;
         log('Kindroid write failed. Browser backup retained.');
-        showBanner({ kind: 'error', text: 'Kindroid did not save the values. They are kept in this browser for now.', button: 'Try again', onClick: () => { showBanner(null); scheduleHostWrite(); } });
+        showWriteFailed();
       } else {
+        writeFailed = false;
         log('Kindroid file write acknowledged.');
         if ($('banner').classList.contains('error')) showBanner(null);
       }
@@ -182,10 +227,28 @@
     try { localStorage.setItem(THEME_KEY, id); } catch (_) { /* the choice lasts for this session only */ }
   }
 
+  /** Editing by hand is an option (off by default): the companion is the one meant to update the status. */
+  function showEditor(on) {
+    $('editor').hidden = !on;
+    $('edit-toggle').checked = on;
+  }
+  function loadEditing() {
+    let on = false;
+    try { on = localStorage.getItem(EDIT_KEY) === '1'; } catch (_) { /* no storage in this frame */ }
+    showEditor(on);
+  }
+  function pickEditing(on) {
+    showEditor(on);
+    try { localStorage.setItem(EDIT_KEY, on ? '1' : '0'); } catch (_) { /* the choice lasts for this session only */ }
+    log(on ? 'Editing by hand turned on.' : 'Editing by hand turned off.');
+  }
+
   function init() {
     document.body.appendChild(live);
     drawIcons();
+    buildBars();
     loadTheme();
+    loadEditing();
     $('version').textContent = `Status Bar ${APP_VERSION}`;
     try {
       localStorage.setItem('__status_bar_test__', '1'); localStorage.removeItem('__status_bar_test__'); localEnabled = true;
@@ -205,14 +268,14 @@
     });
     $('reset').addEventListener('click', () => { commit({ ...DEFAULTS }, 'Reset sample metrics.'); announce('Sample values restored.'); });
     $('export').addEventListener('click', exportJSON);
-    $('read').addEventListener('click', () => {
-      if (isDirty) { showBanner({ kind: 'warn', text: 'You changed the values since the panel opened. Reopen the panel to read the saved state without overwriting your edits.', button: 'OK', onClick: () => showBanner(null) }); return; }
-      readSaved();
-    });
+    $('refresh').addEventListener('click', () => readSaved(false));
+    $('edit-toggle').addEventListener('change', (ev) => pickEditing(ev.target.checked));
     $('clear').addEventListener('click', () => { $('log').replaceChildren(); log('Activity log cleared.'); });
     $('theme-pick').addEventListener('change', (ev) => pickTheme(ev.target.value));
     window.addEventListener('message', receive);
-    if (!standalone) readSaved();
+    // When the panel is shown again, check quietly whether the companion changed the status meanwhile.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !readPending) readSaved(true); });
+    if (!standalone) readSaved(false);
   }
   init();
 })();

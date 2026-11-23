@@ -31,7 +31,8 @@ cara dentro do Kindroid. Estas regras vêm de lá (`screen/theme.css`, `screen/s
 | `.card`, `.card-top`, `.who-row`, `.avatar`, `.name`, `.tag` | O cartão principal com o perfil. |
 | `.section-title` | Título de seção em maiúsculas, discreto. |
 | `.fact`, `.row-icon`, `.row-label` | Uma linha do cartão: ícone redondo, rótulo e conteúdo (aqui, cada métrica). |
-| `.ruler` | Controle deslizante nativo com `accent-color`. |
+| `.bar`, `.seg`, `.seg-fill` | Barra de status: 10 segmentos de vidro, um por 10% (ver abaixo). |
+| `.ruler` | Controle deslizante nativo com `accent-color` (só no editor manual). |
 | `.btn`, `.btn.primary`, `.btn.block`, `.btn.small` | Botões em pílula; um só primário por cartão. |
 | `.meta`, `.help`, `.muted` | Texto secundário. |
 | `.banner.error`, `.banner.warn` | Problema ou aviso dentro do cartão, com botão de ação opcional. |
@@ -40,6 +41,18 @@ cara dentro do Kindroid. Estas regras vêm de lá (`screen/theme.css`, `screen/s
 
 - Botão desabilitado: contorno tracejado discreto, ainda legível (um botão coral desbotado parece quebrado).
 - Alvos de toque com pelo menos **44 px** (38 px nos botões `.small`).
+
+## Barra de status
+
+- **10 segmentos**, cada um vale uma dezena da porcentagem. Os segmentos cheios acendem inteiros; o seguinte enche
+  em parte pelo resto (74% = 7 cheios + 40% do oitavo). O número exato fica ao lado do nome.
+- Vidro líquido: a barra é um trilho de vidro (`--field`, borda `--glass-border`, sombra interna em `--line`); cada
+  segmento é uma cápsula. Vazio, é um poço com `--line-soft`; aceso, é "líquido" em degradê
+  `--accent` → `--accent-hover` → `--accent-deep`. Os dois têm o mesmo reflexo claro no topo (`--glass-border`), então
+  a barra se lê como uma peça só. As pontas da barra são arredondadas como pílula.
+- Só tokens do tema: a barra muda de cor junto com o tema (coral no *Warm*, verde no *Sage*).
+- Acessível como `role="meter"` com `aria-valuenow` e `aria-valuetext`.
+- O status é **só leitura** na tela principal. Editar à mão é uma opção em Settings, num cartão separado.
 
 ## Ícones
 

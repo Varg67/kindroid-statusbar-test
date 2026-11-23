@@ -13,13 +13,14 @@
   <main id="app" class="panel">
     <h1 class="app-head">Status Bar</h1>
 
-    <section class="card" aria-label="Sample Companion: demo status">
+    <!-- The status, read-only: the companion keeps it up to date. Each bar has 10 segments of 10%. -->
+    <section class="card" aria-label="Sample Companion: current status">
       <div class="card-top">
         <div class="who-row">
           <span class="avatar" data-icon="person" data-size="26"></span>
           <span class="who">
             <span class="name">Sample Companion<span class="tag">Demo</span></span>
-            <span class="muted small">Fictional values, set by hand</span>
+            <span class="muted small">Sample values for now</span>
           </span>
         </div>
       </div>
@@ -30,50 +31,58 @@
           <div class="fact">
             <span class="row-icon" data-icon="bolt"></span>
             <span class="fact-text">
-              <span class="metric-head"><label class="metric-name" for="energy">Energy</label><output class="metric-value" id="energy-value" for="energy">74%</output></span>
-              <span class="row-label" id="energy-help">Fictional stamina level</span>
-              <input class="ruler" id="energy" type="range" min="0" max="100" step="1" value="74" aria-describedby="energy-help">
+              <span class="metric-head"><span class="metric-name" id="energy-name">Energy</span><span class="metric-value" id="energy-value">74%</span></span>
+              <span class="bar" id="energy-bar" role="meter" aria-labelledby="energy-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="74"></span>
             </span>
           </div>
           <div class="fact">
             <span class="row-icon" data-icon="smile"></span>
             <span class="fact-text">
-              <span class="metric-head"><label class="metric-name" for="mood">Mood</label><output class="metric-value" id="mood-value" for="mood">86%</output></span>
-              <span class="row-label" id="mood-help">Fictional emotional balance</span>
-              <input class="ruler" id="mood" type="range" min="0" max="100" step="1" value="86" aria-describedby="mood-help">
+              <span class="metric-head"><span class="metric-name" id="mood-name">Mood</span><span class="metric-value" id="mood-value">86%</span></span>
+              <span class="bar" id="mood-bar" role="meter" aria-labelledby="mood-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="86"></span>
             </span>
           </div>
           <div class="fact">
             <span class="row-icon" data-icon="users"></span>
             <span class="fact-text">
-              <span class="metric-head"><label class="metric-name" for="social">Social</label><output class="metric-value" id="social-value" for="social">48%</output></span>
-              <span class="row-label" id="social-help">Fictional social engagement</span>
-              <input class="ruler" id="social" type="range" min="0" max="100" step="1" value="48" aria-describedby="social-help">
+              <span class="metric-head"><span class="metric-name" id="social-name">Social</span><span class="metric-value" id="social-value">48%</span></span>
+              <span class="bar" id="social-bar" role="meter" aria-labelledby="social-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48"></span>
             </span>
           </div>
           <div class="fact">
             <span class="row-icon" data-icon="pulse"></span>
             <span class="fact-text">
-              <span class="metric-head"><label class="metric-name" for="stress">Stress</label><output class="metric-value" id="stress-value" for="stress">23%</output></span>
-              <span class="row-label" id="stress-help">Higher is more simulated stress</span>
-              <input class="ruler" id="stress" type="range" min="0" max="100" step="1" value="23" aria-describedby="stress-help">
+              <span class="metric-head"><span class="metric-name" id="stress-name">Stress</span><span class="metric-value" id="stress-value">23%</span></span>
+              <span class="bar" id="stress-bar" role="meter" aria-labelledby="stress-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="23"></span>
             </span>
           </div>
         </div>
 
-        <button class="btn primary block" type="button" id="tick"><span data-icon="refresh" data-size="18"></span>Run demo tick</button>
-        <p class="meta">Revision <span id="revision">0</span> · Updated <time id="updated">just now</time></p>
-
-        <div class="actions">
-          <button class="btn small" type="button" id="reset"><span data-icon="undo" data-size="16"></span>Reset</button>
-          <button class="btn small" type="button" id="export"><span data-icon="download" data-size="16"></span>Export JSON</button>
-          <button class="btn small" type="button" id="read"><span data-icon="file" data-size="16"></span>Reload saved</button>
-        </div>
+        <button class="btn primary block" type="button" id="refresh"><span data-icon="refresh" data-size="18"></span>Refresh status</button>
+        <p class="meta">Last update: <time id="updated">never</time> · revision <span id="revision">0</span></p>
 
         <div class="banner" id="banner" hidden>
           <span data-icon="alert" data-size="18"></span>
           <span class="banner-text" id="banner-text"></span>
           <button class="btn small" type="button" id="banner-btn" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Manual editing: only when "Edit the values by hand" is on in Settings. -->
+    <section class="card" id="editor" aria-labelledby="editor-title" hidden>
+      <div class="card-body card-body-top">
+        <h2 class="section-title" id="editor-title">Edit by hand</h2>
+        <p class="help">Changes are saved to status.json. Your companion can change them again.</p>
+        <div class="edit-list">
+          <div class="edit-row"><span class="metric-head"><label class="row-label" for="energy">Energy</label><output class="metric-value" id="energy-out" for="energy">74%</output></span><input class="ruler" id="energy" type="range" min="0" max="100" step="1" value="74"></div>
+          <div class="edit-row"><span class="metric-head"><label class="row-label" for="mood">Mood</label><output class="metric-value" id="mood-out" for="mood">86%</output></span><input class="ruler" id="mood" type="range" min="0" max="100" step="1" value="86"></div>
+          <div class="edit-row"><span class="metric-head"><label class="row-label" for="social">Social</label><output class="metric-value" id="social-out" for="social">48%</output></span><input class="ruler" id="social" type="range" min="0" max="100" step="1" value="48"></div>
+          <div class="edit-row"><span class="metric-head"><label class="row-label" for="stress">Stress</label><output class="metric-value" id="stress-out" for="stress">23%</output></span><input class="ruler" id="stress" type="range" min="0" max="100" step="1" value="23"></div>
+        </div>
+        <div class="actions">
+          <button class="btn small" type="button" id="tick"><span data-icon="play" data-size="16"></span>Run demo tick</button>
+          <button class="btn small" type="button" id="reset"><span data-icon="undo" data-size="16"></span>Reset sample</button>
         </div>
       </div>
     </section>
@@ -107,8 +116,13 @@
           <option value="warm">Warm (default)</option>
           <option value="sage">Sage green</option>
         </select>
+        <h3 class="sub">Editing</h3>
+        <label class="check"><input type="checkbox" id="edit-toggle"><span>Edit the values by hand</span></label>
+        <p class="help">Off by default: your companion keeps its status up to date. Turn this on to test or correct the values.</p>
+        <h3 class="sub">Data</h3>
+        <div class="actions actions-start"><button class="btn small" type="button" id="export"><span data-icon="download" data-size="16"></span>Export JSON</button></div>
         <h3 class="sub">How it works</h3>
-        <p class="help">A sandbox with four fictional values. Adjust them, save them and test the Kindroid file bridge. No actual Kin attributes are read or changed, and nothing is sent outside Kindroid.</p>
+        <p class="help">Four values your companion will keep up to date, saved in the app’s status.json. For now they are sample values: no actual Kin attributes are read or changed, and nothing is sent outside Kindroid.</p>
         <p class="help" id="version">Status Bar 0.2.0</p>
       </div>
     </details>

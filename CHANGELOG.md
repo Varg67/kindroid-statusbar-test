@@ -12,6 +12,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Documentação: README, arquitetura, guia de contribuição, política de segurança.
 - JSON Schema do estado persistido (`schemas/status.schema.json`).
 - Templates de issue e pull request, `.editorconfig` e `.gitignore`.
+- Seletor de tema em **Settings** (*Warm* ou *Sage green*), como no Clotheskin.
+- Ícone do app (`screen/assets/icon.svg`) e regras de UI em `docs/UI.md`.
+
+### Alterado
+- A tela passa a usar a UI e as regras de UI do Clotheskin, para consistência visual: tokens de `theme.css` (cópia idêntica), vidro claro com acento coral, cartão com linhas de métrica, botões em pílula, ícones próprios e uma coluna de ~390 pt.
+- A tela foi dividida em `index.html`, `theme.css`, `styles.css` e `app.js`, como no Clotheskin.
+- Diagnóstico, log e informações viraram seções recolhíveis (**Diagnostics**, **Activity**, **Settings**); o nome do app fica só para leitores de tela, porque o Kindroid já o mostra.
+- Avisos passageiros (*toasts*) trocados por anúncios a leitores de tela e por *banners* no cartão (erro de gravação com **Try again**).
+- Modelo de dados e protocolo da ponte inalterados (`schemaVersion: 1`).
 
 ## [0.2.0] - 2026-11-17
 

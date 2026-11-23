@@ -28,7 +28,8 @@ docs: atualiza diagrama de sequência
 ## Diretrizes de código
 
 - **Sem dependências externas** e **sem requisições de rede** — é um requisito do projeto.
-- Mantenha o painel em um único arquivo (`src/screen/index.html`), salvo decisão registrada em issue.
+- A tela segue as regras de UI do Clotheskin ([`docs/UI.md`](docs/UI.md)): cores só em `theme.css`, uma coluna de ~390 pt, compatível com Safari 14.1.
+- `src/screen/theme.css` é uma cópia idêntica do `screen/theme.css` do Clotheskin: mude o token lá primeiro e copie para cá.
 - Preserve a acessibilidade: rótulos ARIA, foco visível, contraste e `prefers-reduced-motion`.
 - Qualquer mudança no formato de `status.json` exige:
   - incrementar `schemaVersion`;
@@ -51,4 +52,4 @@ Verifique:
 
 ## Versionamento
 
-Seguimos [SemVer](https://semver.org/lang/pt-BR/). Ao lançar uma versão, atualize o selo `vX.Y.Z` no cabeçalho do painel, o README e o CHANGELOG.
+Seguimos [SemVer](https://semver.org/lang/pt-BR/). Ao lançar uma versão, atualize `APP_VERSION` em `src/screen/app.js` (mostrada em **Settings**), o README e o CHANGELOG.

@@ -4,7 +4,7 @@ Este documento descreve o funcionamento interno do painel **Status Bar** (v0.2.0
 
 ## Visão geral
 
-O painel é um único arquivo HTML autocontido (`src/screen/index.html`) com CSS e JavaScript embutidos. Não há build, framework ou dependências externas. Ele é carregado pelo host Kindroid dentro de um iframe, no *slot* `panel` declarado em `src/kin.json`.
+O painel fica em `src/screen/`, no mesmo formato da tela do Clotheskin: `index.html` (marcação), `theme.css` (tokens de cor e forma), `styles.css` (componentes), `app.js` (lógica) e `assets/icon.svg`. Não há build, framework ou dependências externas. As regras visuais estão em [`UI.md`](UI.md). Ele é carregado pelo host Kindroid dentro de um iframe, no *slot* `panel` declarado em `src/kin.json`.
 
 ```text
 ┌─────────────── Host Kindroid ───────────────┐
@@ -12,6 +12,7 @@ O painel é um único arquivo HTML autocontido (`src/screen/index.html`) com CSS
 │   ┌──────── iframe (slot: panel) ────────┐   │
 │   │  screen/index.html                    │   │
 │   │   ├─ UI (métricas, ações, diagnóstico)│   │
+│   │   ├─ theme.css · styles.css · app.js  │   │
 │   │   ├─ Estado em memória                │   │
 │   │   ├─ Backup: localStorage             │   │
 │   │   └─ Ponte: postMessage ◄────────────►│◄──┼── files.read / files.write

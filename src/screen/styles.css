@@ -1,0 +1,109 @@
+/* Status Bar screen. Colours, radii and shadows come only from theme.css.
+   Same UI rules as Clotheskin: it runs in Kindroid's locked frame, about 390 points wide, on desktops and phones
+   (older Safari included): one column, no <dialog>, no color-mix(), and a fallback for each newer feature.
+   The class names below are Clotheskin's (card, fact, row-icon, btn, banner, reader…), with the same meaning. */
+:root { font-size: 16px; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text);
+  font: 16px/1.45 "Helvetica Neue", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+/* The glow stays put while the page scrolls: a fixed layer is composited once (background-attachment: fixed repaints). */
+body::before {
+  content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 12% 0%, var(--bg-glow-1), transparent 70%),
+    radial-gradient(55% 38% at 100% 18%, var(--bg-glow-2), transparent 72%),
+    radial-gradient(70% 40% at 0% 100%, var(--bg-glow-2), transparent 70%);
+}
+.panel { max-width: 480px; margin: 0 auto; padding: 10px 10px 28px; display: grid; gap: 12px; }
+.app-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; } /* Kindroid shows the app's name; kept for screen readers */
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.icon { display: inline-flex; flex: none; color: var(--accent); }
+.icon svg { display: block; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 10px; }
+@supports not selector(:focus-visible) { :focus { outline: 3px solid var(--focus); outline-offset: 2px; } }
+[hidden] { display: none !important; }
+
+/* glass: only the top-level surfaces blur what is behind them; controls on top of them share the tint */
+.card, .reader, .btn, .banner, .fact { background: var(--glass); border: 1px solid var(--glass-border); }
+.card, .reader { -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card, .reader, .btn, .banner, .fact { background: var(--glass-solid); }
+}
+
+/* the card */
+.card { border-radius: var(--radius-lg); box-shadow: var(--shadow-glass); overflow: hidden; }
+.card-top { display: flex; align-items: center; gap: 4px; padding-right: 10px; }
+.who-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; min-height: 60px; }
+.who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.name { font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: var(--accent-tint); border: 2px solid var(--glass-border); box-shadow: var(--shadow-glass); flex: none; }
+.tag { display: inline-block; font-size: .72rem; font-weight: 700; padding: 1px 9px; border-radius: var(--radius-pill); background: var(--accent-tint); color: var(--accent-deep); margin-left: 6px; vertical-align: middle; }
+.card-body { padding: 0 14px 16px; }
+.section-title { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 2px 4px 8px; font-weight: 700; }
+
+/* the four metrics: one fact row each, with its ruler under the label */
+.facts { display: grid; gap: 8px; margin-bottom: 14px; }
+.fact { display: flex; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; border-radius: var(--radius-md); box-shadow: var(--shadow-glass); }
+.fact-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.row-icon { width: 38px; height: 38px; border-radius: 50%; background: var(--accent-tint); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.row-label { font-size: .8rem; color: var(--muted); }
+.metric-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.metric-name { font-size: 1.05rem; font-weight: 650; }
+.metric-value { font-weight: 700; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
+.ruler { width: 100%; margin: 6px 0 0; accent-color: var(--accent); min-height: 24px; cursor: pointer; }
+.meta { margin: 12px 4px 0; font-size: .88rem; color: var(--muted); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px; white-space: nowrap; border-radius: var(--radius-pill); cursor: pointer; font-weight: 650; box-shadow: var(--shadow-glass); }
+.btn:hover:not(:disabled) { background: var(--glass-strong); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-accent); }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn.primary .icon { color: var(--on-accent); }
+.btn.small { min-height: 38px; padding: 4px 14px; font-size: .9rem; }
+.btn.block { width: 100%; min-height: 50px; font-size: 1.05rem; }
+/* disabled: a quiet outline, still readable (a faded coral button looks broken) */
+.btn:disabled, .btn.primary:disabled { cursor: default; box-shadow: none; background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.btn:disabled .icon { color: var(--muted); }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent-deep); font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.actions .btn { flex: 1 1 auto; min-width: 0; padding-left: 10px; padding-right: 10px; }
+
+/* notices */
+.banner { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 11px 14px; border-radius: var(--radius-sm); font-size: .92rem; flex-wrap: wrap; }
+.banner .icon { margin-top: 2px; }
+.banner-text { flex: 1 1 180px; overflow-wrap: anywhere; }
+.banner.error { border-color: var(--danger-line); background: var(--danger-tint); } .banner.error .icon { color: var(--danger); }
+.banner.warn { border-color: var(--accent); background: var(--accent-tint); } .banner.warn .icon { color: var(--accent-deep); }
+
+/* folding sections: diagnostics, activity, settings */
+.reader { border-radius: var(--radius-lg); box-shadow: var(--shadow-glass); }
+.reader > summary { padding: 14px 16px; font-size: 1rem; cursor: pointer; font-weight: 650; min-height: 48px; }
+.reader-body { padding: 0 16px 18px; display: grid; gap: 6px; }
+.sub { margin: 10px 0 2px; font-size: .95rem; }
+.label { display: block; font-size: .85rem; color: var(--muted); margin-top: 4px; font-weight: 650; }
+.help { margin: 2px 0 4px; font-size: .85rem; color: var(--muted); }
+.text-input { width: 100%; min-height: 46px; padding: 10px 18px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--field); color: var(--text); }
+.text-input:focus { border-color: var(--accent); }
+
+/* diagnostics rows */
+.diag { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-soft); font-size: .92rem; }
+.diag:first-child { border-top: 0; }
+.diag span { color: var(--muted); }
+.diag strong { text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+.diag strong.good { color: var(--ok); }
+.diag strong.warn { color: var(--accent-deep); }
+
+/* activity log */
+.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.log li { padding: 2px 0 2px 12px; border-left: 2px solid var(--accent); font-size: .92rem; overflow-wrap: anywhere; }
+.log time { display: block; font-size: .78rem; color: var(--muted); margin-top: 2px; }
+.log-foot { display: flex; justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }

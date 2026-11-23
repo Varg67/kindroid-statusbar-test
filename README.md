@@ -44,7 +44,7 @@ Este projeto existe para **validar a infraestrutura** necessária a um futuro pa
 1. **Ponte de arquivos do Kindroid** — confirmar que um painel consegue ler e gravar um arquivo (`status.json`) através do host via `postMessage`.
 2. **Persistência entre sessões** — garantir que o estado sobreviva ao fechamento do painel, com fallback para `localStorage`.
 3. **Contrato de dados estável** — definir um esquema versionado e validado para as métricas.
-4. **Padrão visual e de acessibilidade** — estabelecer uma UI escura, responsiva e acessível que sirva de base para versões futuras.
+4. **Padrão visual e de acessibilidade** — usar a mesma UI do [Clotheskin](https://github.com/Varg67/Clotheskin) (vidro claro, acento coral, tema Sage), responsiva e acessível, para manter consistência visual entre os apps. Regras em [`docs/UI.md`](docs/UI.md).
 
 ## Funcionalidades
 
@@ -56,8 +56,9 @@ Este projeto existe para **validar a infraestrutura** necessária a um futuro pa
 | 🔄 Recarregar estado | Solicita novamente o arquivo salvo ao host, sem sobrescrever edições locais. |
 | ⬇️ Exportar JSON | Baixa um *snapshot* do estado atual (`status-bar-state.json`). |
 | 🩺 Diagnóstico | Mostra o estado da ponte com o host e o tipo de persistência em uso. |
-| 📝 Log de atividades | Histórico das últimas 6 ações, anunciado a leitores de tela (`aria-live`). |
-| ♿ Acessibilidade | Rótulos ARIA, foco visível, `prefers-reduced-motion` e layout responsivo. |
+| 📝 Log de atividades | Histórico das últimas 6 ações, na seção recolhível **Activity**. |
+| 🎨 Temas | Mesmo visual do Clotheskin: tema *Warm* (padrão do Kindroid) ou *Sage green*, escolhido em **Settings**. |
+| ♿ Acessibilidade | Rótulos ARIA, anúncios para leitores de tela, foco visível, alvos de toque de 44 px e `prefers-reduced-motion`. |
 
 ## Como funciona
 
@@ -87,7 +88,12 @@ Detalhes completos do protocolo e das regras de validação estão em [`docs/ARC
 .
 ├── src/                    # Código-fonte legível do painel
 │   ├── kin.json            # Manifesto do mini-app (nome, propósito, telas)
-│   └── screen/index.html   # Painel completo (HTML + CSS + JS, sem build)
+│   └── screen/             # Painel (sem build)
+│       ├── index.html      # Marcação
+│       ├── theme.css       # Tokens de cor/forma (cópia idêntica do Clotheskin)
+│       ├── styles.css      # Componentes (mesmas classes do Clotheskin)
+│       ├── app.js          # Lógica, ponte e ícones
+│       └── assets/icon.svg # Ícone do app
 ├── data/<id>/status.json   # Estado persistido de exemplo
 ├── code/                   # Pacotes originais exportados (.tar.gz e git bundle)
 ├── programs.json           # Registro do programa no workspace
@@ -112,7 +118,7 @@ Fora de um iframe, o painel roda em **modo standalone**: a ponte com o Kindroid 
 ### Regenerar o pacote
 
 ```bash
-tar -czf code/l2db25ce23fa61463f3ab.tar.gz -C src kin.json screen/index.html
+tar -czf code/l2db25ce23fa61463f3ab.tar.gz -C src kin.json screen
 ```
 
 ## Modelo de dados

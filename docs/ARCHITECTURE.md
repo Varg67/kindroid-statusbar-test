@@ -37,9 +37,9 @@ O painel fica em `src/screen/`, no mesmo formato da tela do Clotheskin: `index.h
 | `PATH` | `status.json` | Arquivo lido/gravado no host. |
 | `LOCAL_KEY` | `kindroid.status-bar.demo.v2` | Chave do backup em `localStorage`. |
 | `SCHEMA` | `2` | Versão gravada do esquema. |
-| `METRICS` | `energy, satiety, hydration, rest, mood, social, stress` | Todos os valores, na ordem da tela. `satiety`, `hydration` e `rest` são sub-barras de `energy`. |
-| `DEFAULTS` | `{energy:74, satiety:68, hydration:57, rest:62, mood:86, social:48, stress:23}` | Valores iniciais / reset. |
-| `DELTA` | `{energy:-4, satiety:-3, hydration:-5, rest:-2, mood:2, social:-1, stress:3}` | Variação do "tick" de demonstração. |
+| `METRICS` | `energy, satiety, hydration, rest, health, hygiene, mood, social, stress` | Todos os valores, na ordem da tela. `satiety`, `hydration`, `rest`, `health` e `hygiene` são sub-barras de `energy`. |
+| `DEFAULTS` | `{energy:74, satiety:68, hydration:57, rest:62, health:90, hygiene:75, mood:86, social:48, stress:23}` | Valores iniciais / reset. |
+| `DELTA` | `{energy:-4, satiety:-3, hydration:-5, rest:-2, health:-1, hygiene:-4, mood:2, social:-1, stress:3}` | Variação do "tick" de demonstração. |
 
 ## Protocolo da ponte
 
@@ -108,8 +108,8 @@ A função `valid()` exige:
 - objeto não-array com `schemaVersion` igual a `1` ou `2`;
 - `revision` inteiro seguro ≥ 0;
 - `updatedAt` string parseável como data;
-- `values` com **exatamente** as chaves da versão, cada uma inteira entre 0 e 100: no `2`, `energy`, `satiety`, `hydration`, `rest`, `mood`, `social`, `stress`; no `1`, `energy`, `mood`, `social`, `stress`.
+- `values` com **exatamente** as chaves da versão, cada uma inteira entre 0 e 100: no `2`, `energy`, `satiety`, `hydration`, `rest`, `health`, `hygiene`, `mood`, `social`, `stress`; no `1`, `energy`, `mood`, `social`, `stress`.
 
-`copyState()` sempre devolve um estado `2`: num estado `1`, completa `satiety`, `hydration` e `rest` com `DEFAULTS`. O arquivo no host passa a ser `2` na próxima gravação.
+`copyState()` sempre devolve um estado `2`: num estado `1`, completa as sub-barras da energia com `DEFAULTS`. O arquivo no host passa a ser `2` na próxima gravação.
 
 O equivalente formal está em [`schemas/status.schema.json`](../schemas/status.schema.json).

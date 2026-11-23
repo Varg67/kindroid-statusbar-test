@@ -14,8 +14,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Templates de issue e pull request, `.editorconfig` e `.gitignore`.
 - Seletor de tema em **Settings** (*Warm* ou *Sage green*), como no Clotheskin.
 - Ícone do app (`screen/assets/icon.svg`) e regras de UI em `docs/UI.md`.
-- Energia detalhada: tocar na barra de energia abre três sub-barras, **Satiety** (chapéu de chef), **Hydration** (um copo que esvazia junto com o valor) e **Rest** (sono, ícone de lua). Também no editor manual.
-- Esquema `schemaVersion: 2` com `satiety`, `hydration` e `rest`; arquivos `schemaVersion: 1` continuam sendo lidos e são convertidos na próxima gravação.
+- Energia detalhada: tocar na barra de energia abre cinco sub-barras: **Satiety** (chapéu de chef), **Hydration** (um copo que esvazia junto com o valor), **Rest** (sono, lua), **Health** (coração com pulso) e **Hygiene** (gota com brilho). Também no editor manual.
+- Esquema `schemaVersion: 2` com `satiety`, `hydration`, `rest`, `health` e `hygiene`; arquivos `schemaVersion: 1` continuam sendo lidos e são convertidos na próxima gravação.
 - Barras de status com 10 segmentos de vidro líquido (um por 10%, o último parcial), no lugar dos controles deslizantes.
 - Opção **Edit the values by hand** em Settings (desligada por padrão): o cartão de edição manual só aparece com ela.
 - **Refresh status** e leitura silenciosa quando o painel volta a ficar visível, para mostrar o que o companheiro gravou.

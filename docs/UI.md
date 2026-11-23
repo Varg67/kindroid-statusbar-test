@@ -52,7 +52,7 @@ cara dentro do Kindroid. Estas regras vêm de lá (`screen/theme.css`, `screen/s
   a barra se lê como uma peça só. As pontas da barra são arredondadas como pílula.
 - Só tokens do tema: a barra muda de cor junto com o tema (coral no *Warm*, verde no *Sage*).
 - Acessível como `role="meter"` com `aria-valuenow` e `aria-valuetext`.
-- **Sub-barras:** uma métrica pode abrir em outras ligadas a ela. A linha inteira é um botão (`.fact-main`, `aria-expanded`) com uma seta que gira; as sub-barras (`.subs`, `.sub-row`, `.bar-sub`) ficam no mesmo cartão, recuadas sob o texto, com ícone e barra menores. Hoje: Energia → Saciedade (chapéu de chef), Hidratação (copo) e Sono/Rest (lua, a mesma do Clotheskin).
+- **Sub-barras:** uma métrica pode abrir em outras ligadas a ela. A linha inteira é um botão (`.fact-main`, `aria-expanded`) com uma seta que gira; as sub-barras (`.subs`, `.sub-row`, `.bar-sub`) ficam no mesmo cartão, recuadas sob o texto, com ícone e barra menores. Hoje: Energia → Saciedade (chapéu de chef), Hidratação (copo), Sono/Rest (lua, a mesma do Clotheskin), Saúde (coração com pulso) e Higiene (gota com brilho). Limite sugerido: 5 ou 6 sub-barras, para o grupo aberto caber bem na moldura.
 - **Ícone que mostra o valor:** o copo da Hidratação tem a água no nível do valor e esvazia quando ele cai. Ícones dinâmicos seguem o mesmo traço do conjunto; a água é `currentColor` com 35% de opacidade.
 - O status é **só leitura** na tela principal. Editar à mão é uma opção em Settings, num cartão separado.
 

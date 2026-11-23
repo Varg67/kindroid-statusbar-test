@@ -28,7 +28,7 @@
       <div class="card-body">
         <h2 class="section-title">Current status</h2>
         <div class="facts">
-          <!-- Energy opens into what it is tied to: satiety, hydration and rest. -->
+          <!-- Energy opens into what it is tied to: satiety, hydration, rest, health and hygiene. -->
           <div class="fact fact-group">
             <button class="fact-main" type="button" id="energy-toggle" aria-expanded="false" aria-controls="energy-subs">
               <span class="row-icon" data-icon="bolt"></span>
@@ -58,6 +58,20 @@
                 <span class="fact-text">
                   <span class="metric-head"><span class="sub-name" id="rest-name">Rest</span><span class="metric-value" id="rest-value">62%</span></span>
                   <span class="bar bar-sub" id="rest-bar" role="meter" aria-labelledby="rest-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"></span>
+                </span>
+              </div>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" data-icon="health" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="health-name">Health</span><span class="metric-value" id="health-value">90%</span></span>
+                  <span class="bar bar-sub" id="health-bar" role="meter" aria-labelledby="health-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="90"></span>
+                </span>
+              </div>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" data-icon="hygiene" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="hygiene-name">Hygiene</span><span class="metric-value" id="hygiene-value">75%</span></span>
+                  <span class="bar bar-sub" id="hygiene-bar" role="meter" aria-labelledby="hygiene-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"></span>
                 </span>
               </div>
             </div>
@@ -106,6 +120,8 @@
           <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="satiety">Satiety</label><output class="metric-value" id="satiety-out" for="satiety">68%</output></span><input class="ruler" id="satiety" type="range" min="0" max="100" step="1" value="68"></div>
           <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="hydration">Hydration</label><output class="metric-value" id="hydration-out" for="hydration">57%</output></span><input class="ruler" id="hydration" type="range" min="0" max="100" step="1" value="57"></div>
           <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="rest">Rest</label><output class="metric-value" id="rest-out" for="rest">62%</output></span><input class="ruler" id="rest" type="range" min="0" max="100" step="1" value="62"></div>
+          <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="health">Health</label><output class="metric-value" id="health-out" for="health">90%</output></span><input class="ruler" id="health" type="range" min="0" max="100" step="1" value="90"></div>
+          <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="hygiene">Hygiene</label><output class="metric-value" id="hygiene-out" for="hygiene">75%</output></span><input class="ruler" id="hygiene" type="range" min="0" max="100" step="1" value="75"></div>
           <div class="edit-row"><span class="metric-head"><label class="row-label" for="mood">Mood</label><output class="metric-value" id="mood-out" for="mood">86%</output></span><input class="ruler" id="mood" type="range" min="0" max="100" step="1" value="86"></div>
           <div class="edit-row"><span class="metric-head"><label class="row-label" for="social">Social</label><output class="metric-value" id="social-out" for="social">48%</output></span><input class="ruler" id="social" type="range" min="0" max="100" step="1" value="48"></div>
           <div class="edit-row"><span class="metric-head"><label class="row-label" for="stress">Stress</label><output class="metric-value" id="stress-out" for="stress">23%</output></span><input class="ruler" id="stress" type="range" min="0" max="100" step="1" value="23"></div>

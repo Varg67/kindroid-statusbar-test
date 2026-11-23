@@ -1,7 +1,7 @@
 // Status Bar screen: four metrics shown as 10-segment glass bars, read from status.json through the Kindroid file
 // bridge (with a browser backup). The companion is meant to keep them up to date; editing by hand is an option in
-// Settings. Energy opens into what it is tied to: satiety, hydration and rest. Data model: schemaVersion 2 (seven
-// values); a schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI
+// Settings. Energy opens into what it is tied to: satiety, hydration, rest, health and hygiene. Data model:
+// schemaVersion 2 (nine values); a schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI
 // rules: colours only from theme.css, own stroke icons, a screen-reader announcer instead of toasts, banners.
 (() => {
   'use strict';
@@ -14,11 +14,11 @@
   const THEMES = { warm: 'Warm (default)', sage: 'Sage green' };
   const SCHEMA = 2;
   const METRICS_V1 = ['energy', 'mood', 'social', 'stress'];
-  // Every value, in screen order. satiety, hydration and rest are the sub-bars of energy (higher is better, like energy).
-  const METRICS = ['energy', 'satiety', 'hydration', 'rest', 'mood', 'social', 'stress'];
-  const DEFAULTS = Object.freeze({ energy: 74, satiety: 68, hydration: 57, rest: 62, mood: 86, social: 48, stress: 23 });
-  const DELTA = Object.freeze({ energy: -4, satiety: -3, hydration: -5, rest: -2, mood: 2, social: -1, stress: 3 });
-  const LABELS = { energy: 'Energy', satiety: 'Satiety', hydration: 'Hydration', rest: 'Rest', mood: 'Mood', social: 'Social', stress: 'Stress' };
+  // Every value, in screen order. The sub-bars of energy (satiety … hygiene) are all higher-is-better, like energy.
+  const METRICS = ['energy', 'satiety', 'hydration', 'rest', 'health', 'hygiene', 'mood', 'social', 'stress'];
+  const DEFAULTS = Object.freeze({ energy: 74, satiety: 68, hydration: 57, rest: 62, health: 90, hygiene: 75, mood: 86, social: 48, stress: 23 });
+  const DELTA = Object.freeze({ energy: -4, satiety: -3, hydration: -5, rest: -2, health: -1, hygiene: -4, mood: 2, social: -1, stress: 3 });
+  const LABELS = { energy: 'Energy', satiety: 'Satiety', hydration: 'Hydration', rest: 'Rest', health: 'Health', hygiene: 'Hygiene', mood: 'Mood', social: 'Social', stress: 'Stress' };
   const LOG_MAX = 6;
 
   // Own icon set (same style as Clotheskin's): 24x24, stroke-based, inherits colour through currentColor.
@@ -30,6 +30,8 @@
     pulse: '<path d="M3 12h4l2.2-5.5 4.4 11 2.2-5.5H21"/>',
     chef: '<path d="M7.5 14.5a3.4 3.4 0 0 1-.6-6.7 4.4 4.4 0 0 1 8.3-1.6 3.5 3.5 0 0 1 2.4 6.6"/><path d="M7.5 12.2v7.3h9v-7.3"/><path d="M7.5 16.6h9"/>',
     moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', // Clotheskin's moon
+    health: '<path d="M12 20s-7.8-4.7-7.8-10.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.8 2.4C19.8 15.3 12 20 12 20z"/><path d="M7.4 12.4h2.3l1.2-2.2 2.2 4.4 1.2-2.2h2.3"/>',
+    hygiene: '<path d="M11 4.5S5.5 10.6 5.5 14.4a5.5 5.5 0 0 0 11 0C16.5 10.6 11 4.5 11 4.5z"/><path d="M8.6 15a2.6 2.6 0 0 0 2 2.2"/><path d="M19 3v4M17 5h4"/>',
     glass: '', // drawn by glassIcon(), with its water level
     chevron: '<path d="m6 9.5 6 6 6-6"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
@@ -83,7 +85,7 @@
     if (notice.kind === 'error') announce(notice.text);
   }
 
-  /** A saved state: schemaVersion 2 with exactly the seven values, or schemaVersion 1 with exactly the first four. */
+  /** A saved state: schemaVersion 2 with exactly the nine values, or schemaVersion 1 with exactly the first four. */
   function valid(s) {
     if (!s || typeof s !== 'object' || Array.isArray(s) || (s.schemaVersion !== 1 && s.schemaVersion !== SCHEMA)) return false;
     const keys = s.schemaVersion === 1 ? METRICS_V1 : METRICS;
@@ -92,7 +94,7 @@
       !!s.values && typeof s.values === 'object' && !Array.isArray(s.values) &&
       Object.keys(s.values).length === keys.length && keys.every((k) => Number.isInteger(s.values[k]) && s.values[k] >= 0 && s.values[k] <= 100);
   }
-  /** A clean copy in schemaVersion 2. A v1 state gets the sample satiety, hydration and rest (written back on the next save). */
+  /** A clean copy in schemaVersion 2. A v1 state gets the sample sub-bars of energy (written back on the next save). */
   function copyState(s) {
     const values = {};
     for (const k of METRICS) values[k] = Object.prototype.hasOwnProperty.call(s.values, k) ? s.values[k] : DEFAULTS[k];

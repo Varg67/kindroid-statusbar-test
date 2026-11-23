@@ -50,7 +50,7 @@ Este projeto existe para **validar a infraestrutura** necessária a um futuro pa
 
 | Recurso | Descrição |
 | --- | --- |
-| ⚡ Energia detalhada | Tocar na Energia abre três sub-barras ligadas a ela: **Satiety** (saciedade, ícone de chapéu de chef), **Hydration** (hidratação, um copo que esvazia junto com o valor) e **Rest** (sono, o quanto está descansado; ícone de lua). |
+| ⚡ Energia detalhada | Tocar na Energia abre cinco sub-barras ligadas a ela: **Satiety** (saciedade, ícone de chapéu de chef), **Hydration** (hidratação, um copo que esvazia junto com o valor), **Rest** (sono, o quanto está descansado; ícone de lua), **Health** (saúde; coração com pulso) e **Hygiene** (higiene; gota com brilho). |
 | 📊 Barras de 10 segmentos | Cada segmento vale 10%; o último aceso enche em parte (74% = 7 cheios + 0,4). Vidro líquido no tema do app. |
 | ✏️ Edição manual (opcional) | Desligada por padrão. Em **Settings → Edit the values by hand**: controles deslizantes, tick de demonstração (`energia −4`, `humor +2`, `social −1`, `estresse +3`) e reset. |
 | 💾 Persistência dupla | Grava no host Kindroid (`status.json`) e mantém backup no `localStorage`. |
@@ -129,7 +129,7 @@ tar -czf code/l2db25ce23fa61463f3ab.tar.gz -C src kin.json screen
   "schemaVersion": 2,
   "revision": 0,
   "updatedAt": "2026-11-17T06:00:00.000Z",
-  "values": { "energy": 74, "satiety": 68, "hydration": 57, "rest": 62, "mood": 86, "social": 48, "stress": 23 }
+  "values": { "energy": 74, "satiety": 68, "hydration": 57, "rest": 62, "health": 90, "hygiene": 75, "mood": 86, "social": 48, "stress": 23 }
 }
 ```
 
@@ -138,11 +138,11 @@ tar -czf code/l2db25ce23fa61463f3ab.tar.gz -C src kin.json screen
 | `schemaVersion` | inteiro | `2` (gravado pelo painel). Um arquivo `1` ainda é lido e convertido. |
 | `revision` | inteiro ≥ 0 | Incrementado a cada alteração. |
 | `updatedAt` | string ISO 8601 | Momento da última alteração. |
-| `values.*` | inteiro 0–100 | Exatamente as chaves `energy`, `satiety`, `hydration`, `rest`, `mood`, `social`, `stress` (no `1`: só `energy`, `mood`, `social`, `stress`). |
+| `values.*` | inteiro 0–100 | Exatamente as chaves `energy`, `satiety`, `hydration`, `rest`, `health`, `hygiene`, `mood`, `social`, `stress` (no `1`: só `energy`, `mood`, `social`, `stress`). |
 
-`satiety`, `hydration` e `rest` são as sub-barras da energia. Como a energia, **maior é melhor** (`rest` alto = descansado). Por enquanto os quatro valores são independentes: a regra que liga a energia a eles ainda não foi definida.
+`satiety`, `hydration`, `rest`, `health` e `hygiene` são as sub-barras da energia. Como a energia, **maior é melhor** (`rest` alto = descansado). Por enquanto esses valores e a energia são independentes: a regra que liga a energia a eles ainda não foi definida.
 
-Ao ler um arquivo `schemaVersion: 1`, o painel completa `satiety`, `hydration` e `rest` com os valores de exemplo e grava como `2` na próxima alteração.
+Ao ler um arquivo `schemaVersion: 1`, o painel completa as sub-barras da energia com os valores de exemplo e grava como `2` na próxima alteração.
 
 Esquema formal: [`schemas/status.schema.json`](schemas/status.schema.json).
 
@@ -160,8 +160,10 @@ Para reportar vulnerabilidades, veja [`SECURITY.md`](SECURITY.md).
 - [x] **v0.1.0** — Protótipo inicial com as quatro métricas.
 - [x] **v0.2.0** — Adaptação ao formato de painel do Kindroid, ponte de arquivos e diagnóstico.
 - [ ] Testes automatizados de validação do esquema e da ponte (mock do host).
-- [x] Esquema `schemaVersion` 2 com as sub-barras da energia (saciedade, hidratação e sono), lendo arquivos `1`.
-- [ ] Regra que liga a energia à saciedade, à hidratação e ao sono.
+- [x] Esquema `schemaVersion` 2 com as sub-barras da energia (saciedade, hidratação, sono, saúde e higiene), lendo arquivos `1`.
+- [ ] Regra que liga a energia às suas sub-barras.
+- [ ] Talvez: sub-barra de esforço físico (*fitness*).
+- [ ] Buffs e debuffs temporários (substâncias como café), separados das barras.
 - [ ] Atualização pelo próprio companheiro.
 - [ ] Histórico/gráfico de evolução das métricas.
 - [ ] Integração opcional com dados reais do Kin, mediante permissão explícita.

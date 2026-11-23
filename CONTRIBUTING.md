@@ -47,7 +47,7 @@ Verifique:
 
 - [ ] Modo standalone (abrindo o arquivo direto) funciona e persiste no `localStorage`.
 - [ ] As barras mostram os valores (10 segmentos, o último parcial) nos dois temas.
-- [ ] Tocar na Energia abre e fecha as cinco sub-barras; o copo esvazia com o valor.
+- [ ] Tocar na Energia e no Social abre e fecha as sub-barras de cada um; o copo e a bateria esvaziam com o valor.
 - [ ] Um `status.json` com `schemaVersion: 1` ainda é lido.
 - [ ] Com **Edit the values by hand** ligado: sliders, tick e reset funcionam; desligado, o editor some.
 - [ ] Refresh status e exportação funcionam.

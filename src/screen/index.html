@@ -83,12 +83,46 @@
               <span class="bar" id="mood-bar" role="meter" aria-labelledby="mood-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="86"></span>
             </span>
           </div>
-          <div class="fact">
-            <span class="row-icon" data-icon="users"></span>
-            <span class="fact-text">
-              <span class="metric-head"><span class="metric-name" id="social-name">Social</span><span class="metric-value" id="social-value">48%</span></span>
-              <span class="bar" id="social-bar" role="meter" aria-labelledby="social-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48"></span>
-            </span>
+          <!-- Social opens into its relationships: closeness to you, social battery, friends, feeling heard. -->
+          <div class="fact fact-group">
+            <button class="fact-main" type="button" id="social-toggle" aria-expanded="false" aria-controls="social-subs">
+              <span class="row-icon" data-icon="users"></span>
+              <span class="fact-text">
+                <span class="metric-head"><span class="metric-name" id="social-name">Social</span><span class="metric-end"><span class="metric-value" id="social-value">48%</span><span class="chev" data-icon="chevron" data-size="18"></span></span></span>
+                <span class="bar" id="social-bar" role="meter" aria-labelledby="social-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48"></span>
+                <span class="sr-only">Show what social is made of</span>
+              </span>
+            </button>
+            <div class="subs" id="social-subs" role="group" aria-label="What social is made of" hidden>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" data-icon="closeness" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="closeness-name">Closeness</span><span class="metric-value" id="closeness-value">72%</span></span>
+                  <span class="bar bar-sub" id="closeness-bar" role="meter" aria-labelledby="closeness-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72"></span>
+                </span>
+              </div>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" id="socialBattery-icon" data-icon="battery" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="socialBattery-name">Social battery</span><span class="metric-value" id="socialBattery-value">55%</span></span>
+                  <span class="bar bar-sub" id="socialBattery-bar" role="meter" aria-labelledby="socialBattery-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55"></span>
+                </span>
+              </div>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" data-icon="friends" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="friends-name">Friends</span><span class="metric-value" id="friends-value">40%</span></span>
+                  <span class="bar bar-sub" id="friends-bar" role="meter" aria-labelledby="friends-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"></span>
+                </span>
+              </div>
+              <div class="sub-row">
+                <span class="row-icon sub-icon" data-icon="heard" data-size="20"></span>
+                <span class="fact-text">
+                  <span class="metric-head"><span class="sub-name" id="heard-name">Feeling heard</span><span class="metric-value" id="heard-value">66%</span></span>
+                  <span class="bar bar-sub" id="heard-bar" role="meter" aria-labelledby="heard-name" aria-valuemin="0" aria-valuemax="100" aria-valuenow="66"></span>
+                </span>
+              </div>
+            </div>
           </div>
           <div class="fact">
             <span class="row-icon" data-icon="pulse"></span>
@@ -124,6 +158,10 @@
           <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="hygiene">Hygiene</label><output class="metric-value" id="hygiene-out" for="hygiene">75%</output></span><input class="ruler" id="hygiene" type="range" min="0" max="100" step="1" value="75"></div>
           <div class="edit-row"><span class="metric-head"><label class="row-label" for="mood">Mood</label><output class="metric-value" id="mood-out" for="mood">86%</output></span><input class="ruler" id="mood" type="range" min="0" max="100" step="1" value="86"></div>
           <div class="edit-row"><span class="metric-head"><label class="row-label" for="social">Social</label><output class="metric-value" id="social-out" for="social">48%</output></span><input class="ruler" id="social" type="range" min="0" max="100" step="1" value="48"></div>
+          <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="closeness">Closeness</label><output class="metric-value" id="closeness-out" for="closeness">72%</output></span><input class="ruler" id="closeness" type="range" min="0" max="100" step="1" value="72"></div>
+          <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="socialBattery">Social battery</label><output class="metric-value" id="socialBattery-out" for="socialBattery">55%</output></span><input class="ruler" id="socialBattery" type="range" min="0" max="100" step="1" value="55"></div>
+          <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="friends">Friends</label><output class="metric-value" id="friends-out" for="friends">40%</output></span><input class="ruler" id="friends" type="range" min="0" max="100" step="1" value="40"></div>
+          <div class="edit-row edit-sub"><span class="metric-head"><label class="row-label" for="heard">Feeling heard</label><output class="metric-value" id="heard-out" for="heard">66%</output></span><input class="ruler" id="heard" type="range" min="0" max="100" step="1" value="66"></div>
           <div class="edit-row"><span class="metric-head"><label class="row-label" for="stress">Stress</label><output class="metric-value" id="stress-out" for="stress">23%</output></span><input class="ruler" id="stress" type="range" min="0" max="100" step="1" value="23"></div>
         </div>
         <div class="actions">

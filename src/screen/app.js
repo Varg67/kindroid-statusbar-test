@@ -1,7 +1,7 @@
 // Status Bar screen: four metrics shown as 10-segment glass bars, read from status.json through the Kindroid file
 // bridge (with a browser backup). The companion is meant to keep them up to date; editing by hand is an option in
-// Settings. Energy opens into what it is tied to: satiety, hydration, rest, health and hygiene. Data model:
-// schemaVersion 2 (nine values); a schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI
+// Settings. A bar can open into the sub-bars it is tied to: energy (satiety, hydration, rest, health, hygiene) and
+// social (closeness, social battery, friends, feeling heard). Data model: schemaVersion 2 (thirteen values); a schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI
 // rules: colours only from theme.css, own stroke icons, a screen-reader announcer instead of toasts, banners.
 (() => {
   'use strict';
@@ -14,11 +14,21 @@
   const THEMES = { warm: 'Warm (default)', sage: 'Sage green' };
   const SCHEMA = 2;
   const METRICS_V1 = ['energy', 'mood', 'social', 'stress'];
-  // Every value, in screen order. The sub-bars of energy (satiety … hygiene) are all higher-is-better, like energy.
-  const METRICS = ['energy', 'satiety', 'hydration', 'rest', 'health', 'hygiene', 'mood', 'social', 'stress'];
-  const DEFAULTS = Object.freeze({ energy: 74, satiety: 68, hydration: 57, rest: 62, health: 90, hygiene: 75, mood: 86, social: 48, stress: 23 });
-  const DELTA = Object.freeze({ energy: -4, satiety: -3, hydration: -5, rest: -2, health: -1, hygiene: -4, mood: 2, social: -1, stress: 3 });
-  const LABELS = { energy: 'Energy', satiety: 'Satiety', hydration: 'Hydration', rest: 'Rest', health: 'Health', hygiene: 'Hygiene', mood: 'Mood', social: 'Social', stress: 'Stress' };
+  // Every value, in screen order. Sub-bars follow their bar and are all higher-is-better.
+  const METRICS = ['energy', 'satiety', 'hydration', 'rest', 'health', 'hygiene', 'mood',
+    'social', 'closeness', 'socialBattery', 'friends', 'heard', 'stress'];
+  const DEFAULTS = Object.freeze({
+    energy: 74, satiety: 68, hydration: 57, rest: 62, health: 90, hygiene: 75, mood: 86,
+    social: 48, closeness: 72, socialBattery: 55, friends: 40, heard: 66, stress: 23,
+  });
+  const DELTA = Object.freeze({
+    energy: -4, satiety: -3, hydration: -5, rest: -2, health: -1, hygiene: -4, mood: 2,
+    social: -1, closeness: -1, socialBattery: -3, friends: -2, heard: -1, stress: 3,
+  });
+  const LABELS = {
+    energy: 'Energy', satiety: 'Satiety', hydration: 'Hydration', rest: 'Rest', health: 'Health', hygiene: 'Hygiene', mood: 'Mood',
+    social: 'Social', closeness: 'Closeness', socialBattery: 'Social battery', friends: 'Friends', heard: 'Feeling heard', stress: 'Stress',
+  };
   const LOG_MAX = 6;
 
   // Own icon set (same style as Clotheskin's): 24x24, stroke-based, inherits colour through currentColor.
@@ -32,7 +42,11 @@
     moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', // Clotheskin's moon
     health: '<path d="M12 20s-7.8-4.7-7.8-10.4A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.8 2.4C19.8 15.3 12 20 12 20z"/><path d="M7.4 12.4h2.3l1.2-2.2 2.2 4.4 1.2-2.2h2.3"/>',
     hygiene: '<path d="M11 4.5S5.5 10.6 5.5 14.4a5.5 5.5 0 0 0 11 0C16.5 10.6 11 4.5 11 4.5z"/><path d="M8.6 15a2.6 2.6 0 0 0 2 2.2"/><path d="M19 3v4M17 5h4"/>',
+    closeness: '<path d="M10 19.5s-6-3.6-6-8A3.3 3.3 0 0 1 10 9.6a3.3 3.3 0 0 1 6 1.9c0 4.4-6 8-6 8z"/><path d="M17.6 9.6s-2.8-1.7-2.8-3.8A1.6 1.6 0 0 1 17.6 5a1.6 1.6 0 0 1 2.8.8c0 2.1-2.8 3.8-2.8 3.8z"/>',
+    friends: '<circle cx="12" cy="7.6" r="2.6"/><path d="M7.5 19c0-2.7 2-4.5 4.5-4.5s4.5 1.8 4.5 4.5"/><circle cx="5.6" cy="10" r="2"/><path d="M2.2 18.6c0-2 1.3-3.4 3.2-3.6"/><circle cx="18.4" cy="10" r="2"/><path d="M21.8 18.6c0-2-1.3-3.4-3.2-3.6"/>',
+    heard: '<path d="M4 5h16v10.5H10.5L6 19.2v-3.7H4z"/><path d="M12 13.2s-2.6-1.5-2.6-3.3A1.4 1.4 0 0 1 12 9.2a1.4 1.4 0 0 1 2.6.7c0 1.8-2.6 3.3-2.6 3.3z"/>',
     glass: '', // drawn by glassIcon(), with its water level
+    battery: '', // drawn by batteryIcon(), with its charge
     chevron: '<path d="m6 9.5 6 6 6-6"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.4-4.2L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.4 4.2L20 15"/><path d="M20 20v-5h-5"/>',
@@ -85,7 +99,7 @@
     if (notice.kind === 'error') announce(notice.text);
   }
 
-  /** A saved state: schemaVersion 2 with exactly the nine values, or schemaVersion 1 with exactly the first four. */
+  /** A saved state: schemaVersion 2 with exactly the thirteen values, or schemaVersion 1 with exactly the first four. */
   function valid(s) {
     if (!s || typeof s !== 'object' || Array.isArray(s) || (s.schemaVersion !== 1 && s.schemaVersion !== SCHEMA)) return false;
     const keys = s.schemaVersion === 1 ? METRICS_V1 : METRICS;
@@ -94,7 +108,7 @@
       !!s.values && typeof s.values === 'object' && !Array.isArray(s.values) &&
       Object.keys(s.values).length === keys.length && keys.every((k) => Number.isInteger(s.values[k]) && s.values[k] >= 0 && s.values[k] <= 100);
   }
-  /** A clean copy in schemaVersion 2. A v1 state gets the sample sub-bars of energy (written back on the next save). */
+  /** A clean copy in schemaVersion 2. A v1 state gets the sample sub-bars (written back on the next save). */
   function copyState(s) {
     const values = {};
     for (const k of METRICS) values[k] = Object.prototype.hasOwnProperty.call(s.values, k) ? s.values[k] : DEFAULTS[k];
@@ -130,9 +144,17 @@
     const water = level > 0.02 ? `<path d="M${r(xl(s) + 1)} ${r(s)}H${r(xr(s) - 1)}L${r(xr(bottom) - 1)} ${bottom}H${r(xl(bottom) + 1)}z" fill="currentColor" fill-opacity=".35" stroke="none"/><path d="M${r(xl(s) + 1)} ${r(s)}H${r(xr(s) - 1)}"/>` : '';
     return `<path d="M6 ${top}h12l-1.6 14.9a1.8 1.8 0 0 1-1.8 1.6H9.4a1.8 1.8 0 0 1-1.8-1.6z"/>${water}`;
   }
-  function drawGlass(value) {
-    const svg = $('hydration-icon').querySelector('svg');
-    if (svg) svg.innerHTML = glassIcon(value);
+  /** The social battery icon: a battery whose charge follows the value. */
+  function batteryIcon(value) {
+    const level = Math.max(0, Math.min(1, value / 100)), w = (12.6 * level).toFixed(2);
+    const charge = level > 0.02 ? `<rect x="4.7" y="9.2" width="${w}" height="5.6" rx=".8" fill="currentColor" fill-opacity=".45" stroke="none"/>` : '';
+    return `<rect x="3" y="7.5" width="16" height="9" rx="2"/><path d="M21 10.5v3"/>${charge}`;
+  }
+  /** Icons that show their value: drawn again on every change. */
+  const LIVE_ICONS = { hydration: glassIcon, socialBattery: batteryIcon };
+  function drawLiveIcon(m, value) {
+    const el = $(`${m}-icon`), svg = el && el.querySelector('svg');
+    if (svg) svg.innerHTML = LIVE_ICONS[m](value);
   }
 
   /** Lights the bar: every full 10% is a full segment, the rest fills the next one partly. */
@@ -145,13 +167,14 @@
     $(`${m}-value`).textContent = `${v}%`;
     $(`${m}-out`).textContent = `${v}%`;
     $(m).setAttribute('aria-valuetext', `${v}%`);
-    if (m === 'hydration') drawGlass(v);
+    if (LIVE_ICONS[m]) drawLiveIcon(m, v);
   }
 
-  /** Energy opens into its two sub-bars (kept open or closed only while the panel is open). */
-  function toggleEnergy(open) {
-    $('energy-toggle').setAttribute('aria-expanded', String(open));
-    $('energy-subs').hidden = !open;
+  /** A bar that opens shows its sub-bars (open or closed only while the panel is open). */
+  function toggleGroup(button) {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    $(button.getAttribute('aria-controls')).hidden = !open;
   }
   function whenText(iso) {
     const d = new Date(iso), today = new Date().toDateString() === d.toDateString();
@@ -307,7 +330,7 @@
     $('reset').addEventListener('click', () => { commit({ ...DEFAULTS }, 'Reset sample metrics.'); announce('Sample values restored.'); });
     $('export').addEventListener('click', exportJSON);
     $('refresh').addEventListener('click', () => readSaved(false));
-    $('energy-toggle').addEventListener('click', () => toggleEnergy($('energy-toggle').getAttribute('aria-expanded') !== 'true'));
+    for (const button of document.querySelectorAll('.fact-main[aria-controls]')) button.addEventListener('click', () => toggleGroup(button));
     $('edit-toggle').addEventListener('change', (ev) => pickEditing(ev.target.checked));
     $('clear').addEventListener('click', () => { $('log').replaceChildren(); log('Activity log cleared.'); });
     $('theme-pick').addEventListener('change', (ev) => pickTheme(ev.target.value));

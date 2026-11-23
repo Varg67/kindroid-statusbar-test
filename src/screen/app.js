@@ -1,7 +1,7 @@
 // Status Bar screen: four metrics shown as 10-segment glass bars, read from status.json through the Kindroid file
 // bridge (with a browser backup). The companion is meant to keep them up to date; editing by hand is an option in
-// Settings. Energy opens into what it is tied to: satiety and hydration. Data model: schemaVersion 2 (six values);
-// a schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI
+// Settings. Energy opens into what it is tied to: satiety, hydration and rest. Data model: schemaVersion 2 (seven
+// values); a schemaVersion 1 file (four values) is still read and upgraded. The look follows Clotheskin's UI
 // rules: colours only from theme.css, own stroke icons, a screen-reader announcer instead of toasts, banners.
 (() => {
   'use strict';
@@ -14,11 +14,11 @@
   const THEMES = { warm: 'Warm (default)', sage: 'Sage green' };
   const SCHEMA = 2;
   const METRICS_V1 = ['energy', 'mood', 'social', 'stress'];
-  // Every value, in screen order. satiety and hydration are the sub-bars of energy (higher is better, like energy).
-  const METRICS = ['energy', 'satiety', 'hydration', 'mood', 'social', 'stress'];
-  const DEFAULTS = Object.freeze({ energy: 74, satiety: 68, hydration: 57, mood: 86, social: 48, stress: 23 });
-  const DELTA = Object.freeze({ energy: -4, satiety: -3, hydration: -5, mood: 2, social: -1, stress: 3 });
-  const LABELS = { energy: 'Energy', satiety: 'Satiety', hydration: 'Hydration', mood: 'Mood', social: 'Social', stress: 'Stress' };
+  // Every value, in screen order. satiety, hydration and rest are the sub-bars of energy (higher is better, like energy).
+  const METRICS = ['energy', 'satiety', 'hydration', 'rest', 'mood', 'social', 'stress'];
+  const DEFAULTS = Object.freeze({ energy: 74, satiety: 68, hydration: 57, rest: 62, mood: 86, social: 48, stress: 23 });
+  const DELTA = Object.freeze({ energy: -4, satiety: -3, hydration: -5, rest: -2, mood: 2, social: -1, stress: 3 });
+  const LABELS = { energy: 'Energy', satiety: 'Satiety', hydration: 'Hydration', rest: 'Rest', mood: 'Mood', social: 'Social', stress: 'Stress' };
   const LOG_MAX = 6;
 
   // Own icon set (same style as Clotheskin's): 24x24, stroke-based, inherits colour through currentColor.
@@ -29,6 +29,7 @@
     users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c0-3.3 2.7-5.2 6-5.2s6 1.9 6 5.2"/><path d="M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.8c1.8.7 3 2.2 3 4.7"/>',
     pulse: '<path d="M3 12h4l2.2-5.5 4.4 11 2.2-5.5H21"/>',
     chef: '<path d="M7.5 14.5a3.4 3.4 0 0 1-.6-6.7 4.4 4.4 0 0 1 8.3-1.6 3.5 3.5 0 0 1 2.4 6.6"/><path d="M7.5 12.2v7.3h9v-7.3"/><path d="M7.5 16.6h9"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', // Clotheskin's moon
     glass: '', // drawn by glassIcon(), with its water level
     chevron: '<path d="m6 9.5 6 6 6-6"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
@@ -82,7 +83,7 @@
     if (notice.kind === 'error') announce(notice.text);
   }
 
-  /** A saved state: schemaVersion 2 with exactly the six values, or schemaVersion 1 with exactly the first four. */
+  /** A saved state: schemaVersion 2 with exactly the seven values, or schemaVersion 1 with exactly the first four. */
   function valid(s) {
     if (!s || typeof s !== 'object' || Array.isArray(s) || (s.schemaVersion !== 1 && s.schemaVersion !== SCHEMA)) return false;
     const keys = s.schemaVersion === 1 ? METRICS_V1 : METRICS;
@@ -91,7 +92,7 @@
       !!s.values && typeof s.values === 'object' && !Array.isArray(s.values) &&
       Object.keys(s.values).length === keys.length && keys.every((k) => Number.isInteger(s.values[k]) && s.values[k] >= 0 && s.values[k] <= 100);
   }
-  /** A clean copy in schemaVersion 2. A v1 state gets the sample satiety and hydration (written back on the next save). */
+  /** A clean copy in schemaVersion 2. A v1 state gets the sample satiety, hydration and rest (written back on the next save). */
   function copyState(s) {
     const values = {};
     for (const k of METRICS) values[k] = Object.prototype.hasOwnProperty.call(s.values, k) ? s.values[k] : DEFAULTS[k];

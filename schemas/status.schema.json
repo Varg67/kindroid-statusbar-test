@@ -19,11 +19,12 @@
         "values": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["energy", "satiety", "hydration", "mood", "social", "stress"],
+          "required": ["energy", "satiety", "hydration", "rest", "mood", "social", "stress"],
           "properties": {
             "energy": { "$ref": "#/$defs/percent" },
             "satiety": { "$ref": "#/$defs/percent", "description": "Sub-barra de energy: saciedade (maior é melhor)." },
             "hydration": { "$ref": "#/$defs/percent", "description": "Sub-barra de energy: hidratação (maior é melhor)." },
+            "rest": { "$ref": "#/$defs/percent", "description": "Sub-barra de energy: sono, o quanto está descansado (maior é melhor)." },
             "mood": { "$ref": "#/$defs/percent" },
             "social": { "$ref": "#/$defs/percent" },
             "stress": { "$ref": "#/$defs/percent" }
